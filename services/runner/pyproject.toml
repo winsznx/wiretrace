@@ -13,6 +13,7 @@ dependencies = [
 
 [project.scripts]
 wiretrace = "wiretrace_runner.cli:main"
+wiretrace-status-fixture = "wiretrace_runner.fixtures.status_server:main"
 
 [build-system]
 requires = ["hatchling>=1.27"]
