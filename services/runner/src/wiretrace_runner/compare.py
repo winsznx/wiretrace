@@ -94,6 +94,13 @@ def compare(reference: Trial, kiro: Trial) -> Comparison:
     if ref_era != kiro_era and "unknown" not in (ref_era, kiro_era):
         explanatory.append(f"protocol era differs: reference {ref_era}, Kiro {kiro_era}")
     first: Divergence | None = None
+    for side_name, trial in (("reference", reference), ("Kiro", kiro)):
+        if not any(e.observed for e in trial.events):
+            explanatory.append(f"{side_name} trial produced no observations: {trial.result.reason}")
+    if any("produced no observations" in note for note in explanatory):
+        return Comparison(reference_stages=[ref[s] for s in COMPARABLE_STAGES],
+                          kiro_stages=[kir[s] for s in COMPARABLE_STAGES], first_divergence=None,
+                          explanatory=explanatory)
     for stage in COMPARABLE_STAGES:
         a, b = ref[stage], kir[stage]
         if stage == "close":

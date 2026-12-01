@@ -1,0 +1,48 @@
+# Local control plane. The runner runs on the host so it can use your installed, signed-in Kiro CLI.
+services:
+  db:
+    image: postgres:17.6-alpine
+    environment:
+      POSTGRES_USER: wiretrace
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-wiretrace}
+      POSTGRES_DB: wiretrace
+    ports:
+      - "127.0.0.1:${POSTGRES_PORT:-5442}:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U wiretrace -d wiretrace"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  api:
+    build:
+      context: .
+      dockerfile: infra/api.Dockerfile
+    env_file: .env
+    environment:
+      DATABASE_URL: postgresql+psycopg://wiretrace:${POSTGRES_PASSWORD:-wiretrace}@db:5432/wiretrace
+      ARTIFACT_DIR: /data/artifacts
+    ports:
+      - "127.0.0.1:8000:8000"
+    volumes:
+      - artifacts:/data/artifacts
+    depends_on:
+      db:
+        condition: service_healthy
+
+  web:
+    build:
+      context: .
+      dockerfile: infra/web.Dockerfile
+    environment:
+      API_INTERNAL_URL: http://api:8000
+    ports:
+      - "127.0.0.1:3000:3000"
+    depends_on:
+      - api
+
+volumes:
+  pgdata:
+  artifacts:

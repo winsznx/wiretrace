@@ -1,0 +1,60 @@
+{
+  "schema": "wiretrace.catalog.v1",
+  "scenarios": [
+    {
+      "id": "healthy-status",
+      "title": "Healthy stdio server",
+      "label": "controlled",
+      "summary": "A read-only status tool on a stdio server that starts immediately. Both clients should complete the probe.",
+      "inspired_by": null,
+      "expected_outcome": "both_passed",
+      "server": {
+        "name": "status",
+        "transport": "stdio",
+        "command": "wiretrace-status-fixture",
+        "args": ["--label", "healthy"],
+        "env": {"LOG_LEVEL": "info"}
+      },
+      "optional_arg_groups": [[0, 1]],
+      "probe": {"tool": "get_status", "arguments": {}, "expected": {"text_contains": "\"status\": \"ok\""}},
+      "cost_note": "2 paired trials. Each Kiro trial makes one model call."
+    },
+    {
+      "id": "startup-timeout",
+      "title": "Slow startup and a short connection timeout",
+      "label": "controlled",
+      "summary": "The server takes 8 seconds to start. The configuration sets Kiro's documented connection timeout to 3000 ms. The reference client has no connection timeout. Based on the failure pattern in Kiro issue #8031; not evidence that the historical defect still exists.",
+      "inspired_by": {"title": "Kiro issue #8031", "url": "https://github.com/kirodotdev/Kiro/issues/8031"},
+      "expected_outcome": "failure_reproduced",
+      "server": {
+        "name": "status",
+        "transport": "stdio",
+        "command": "wiretrace-status-fixture",
+        "args": ["--startup-delay-ms", "8000", "--label", "slow-start"],
+        "env": {"LOG_LEVEL": "debug", "FIXTURE_REGION": "eu-west-1", "CACHE_DIR": "/tmp/wiretrace-cache"},
+        "timeout": 3000
+      },
+      "optional_arg_groups": [[2, 3]],
+      "probe": {"tool": "get_status", "arguments": {}, "expected": {"text_contains": "\"status\": \"ok\""}},
+      "cost_note": "Kiro fails at MCP startup before any model call in the failing configuration."
+    },
+    {
+      "id": "shared-tool-error",
+      "title": "Server-side tool failure",
+      "label": "controlled",
+      "summary": "The tool always returns an error result. Both clients should observe the same failure, which points at the server rather than a client difference.",
+      "inspired_by": null,
+      "expected_outcome": "both_failed",
+      "server": {
+        "name": "status",
+        "transport": "stdio",
+        "command": "wiretrace-status-fixture",
+        "args": ["--mode", "tool-error"],
+        "env": {}
+      },
+      "optional_arg_groups": [],
+      "probe": {"tool": "get_status", "arguments": {}, "expected": {"text_contains": "\"status\": \"ok\""}},
+      "cost_note": "2 paired trials."
+    }
+  ]
+}

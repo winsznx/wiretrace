@@ -1,0 +1,28 @@
+#!/usr/bin/env bash
+# Create .env with generated secrets (once), install dependencies and migrate the database.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+
+if [ ! -f .env ]; then
+  cp .env.example .env
+  for key in SESSION_SECRET RUNNER_PAIRING_SECRET ARTIFACT_SIGNING_SECRET; do
+    value="$(openssl rand -hex 32)"
+    sed -i.bak "s|^${key}=.*|${key}=${value}|" .env
+  done
+  rm -f .env.bak
+  chmod 600 .env
+  echo "Created .env with generated secrets."
+fi
+
+command -v uv >/dev/null || { echo "uv is required: https://docs.astral.sh/uv/" >&2; exit 2; }
+command -v pnpm >/dev/null || { echo "pnpm is required: https://pnpm.io/installation" >&2; exit 2; }
+
+uv sync --frozen
+pnpm install --frozen-lockfile
+docker compose up -d db
+for _ in $(seq 1 30); do
+  docker compose exec -T db pg_isready -U wiretrace -d wiretrace >/dev/null 2>&1 && break
+  sleep 1
+done
+uv run --env-file .env alembic -c services/api/alembic.ini upgrade head
+echo "Bootstrap complete. Next: scripts/dev"
