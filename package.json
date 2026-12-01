@@ -1,0 +1,13 @@
+{
+  "name": "wiretrace",
+  "private": true,
+  "packageManager": "pnpm@10.30.0",
+  "scripts": {
+    "dev": "pnpm --filter @wiretrace/web dev",
+    "build": "pnpm --filter @wiretrace/web build",
+    "lint": "pnpm --filter @wiretrace/web lint",
+    "typecheck": "pnpm --filter @wiretrace/web typecheck",
+    "test": "pnpm --filter @wiretrace/web test",
+    "test:e2e": "pnpm --filter @wiretrace/web test:e2e"
+  }
+}

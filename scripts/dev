@@ -1,0 +1,11 @@
+#!/usr/bin/env bash
+# Start the API (127.0.0.1:8000) and the web workbench (127.0.0.1:3000). Ctrl-C stops both.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+[ -f .env ] || { echo "Run ./scripts/bootstrap first." >&2; exit 2; }
+docker compose up -d db
+uv run --env-file .env alembic -c services/api/alembic.ini upgrade head
+uv run --env-file .env uvicorn wiretrace_api.asgi:app --host 127.0.0.1 --port 8000 &
+api_pid=$!
+trap 'kill $api_pid 2>/dev/null || true' EXIT INT TERM
+pnpm --filter @wiretrace/web dev
