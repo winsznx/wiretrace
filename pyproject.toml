@@ -1,0 +1,41 @@
+[project]
+name = "wiretrace-workspace"
+version = "0.1.0"
+requires-python = ">=3.13"
+dependencies = ["wiretrace-runner", "wiretrace-api"]
+
+[tool.uv.sources]
+wiretrace-runner = { workspace = true }
+wiretrace-api = { workspace = true }
+
+[tool.uv.workspace]
+members = ["services/runner", "services/api"]
+
+[tool.uv]
+package = false
+
+[dependency-groups]
+dev = [
+    "pytest>=9.2",
+    "pytest-asyncio>=1.3",
+    "hypothesis>=6.170",
+    "ruff>=0.14",
+    "pyright>=1.1.400",
+]
+
+[tool.ruff]
+line-length = 110
+target-version = "py313"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "S", "ASYNC"]
+ignore = ["S101", "S603", "S607"]
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+markers = [
+    "kiro: requires an authenticated Kiro CLI on PATH",
+    "node: requires Node.js and npx",
+    "db: requires PostgreSQL",
+]
