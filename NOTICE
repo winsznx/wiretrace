@@ -1,0 +1,14 @@
+Wiretrace
+Copyright (c) 2026 Wiretrace contributors. Licensed under the MIT License.
+
+All Wiretrace source in this repository was written during the Kiroween 2026 submission period.
+
+Third-party software used at runtime (installed from package registries, not vendored):
+- MCP Python SDK (mcp), MIT License, https://github.com/modelcontextprotocol/python-sdk
+- FastAPI, SQLAlchemy, Alembic, Pydantic, Uvicorn, psycopg, httpx, anyio: see each project's license
+- Next.js, React, SWR, Tailwind CSS: MIT License
+- IBM Plex Sans, IBM Plex Sans Condensed (SIL Open Font License 1.1), JetBrains Mono (SIL OFL 1.1),
+  served through next/font
+
+Kiro and Kiro Crew are products of Amazon Web Services. Wiretrace invokes the user's own installed
+Kiro CLI; it does not redistribute it. Kiro issue #8031 is referenced as a public report with attribution.
