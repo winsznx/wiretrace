@@ -8,11 +8,8 @@ type Ctx = { session: SessionInfo | null; error: ApiError | null };
 const SessionContext = createContext<Ctx>({ session: null, error: null });
 
 async function startSession(): Promise<SessionInfo> {
-  try {
-    return (await apiGet<SessionInfo>("/session")).data;
-  } catch (e) {
-    if (!(e instanceof ApiError) || e.status !== 401) throw e;
-  }
+  const existing = (await apiGet<SessionInfo | null>("/session")).data;
+  if (existing) return existing;
   const version = await fetch("/api/v1/version", { cache: "no-store" }).then((r) => r.json() as Promise<{ mode: string }>);
   const path = version.mode === "hosted" ? "/sessions/guest" : "/sessions/local";
   return (await apiSend<SessionInfo>("POST", path)).data;

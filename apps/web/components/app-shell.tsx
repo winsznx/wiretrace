@@ -25,7 +25,8 @@ const NAV = [
 type SetupStatus = { environment: string; runner_connected: boolean; message: string; kiro: { version?: string; authenticated?: boolean } | null };
 
 function RunnerStatus() {
-  const { data } = useSWR("/setup/status", fetcher<SetupStatus>, { refreshInterval: 10_000 });
+  const { session } = useSession();
+  const { data } = useSWR(session ? "/setup/status" : null, fetcher<SetupStatus>, { refreshInterval: 10_000 });
   const s = data?.data;
   const ok = s?.runner_connected && s.kiro?.authenticated;
   return (

@@ -83,7 +83,7 @@ export default function OverviewPage() {
             ) : (
               <p className="text-sm text-muted">Counts appear after the first completed investigation.</p>
             )}
-            {o ? <p className="mt-3 text-[13px] text-muted">{o.active} active · {o.servers} servers</p> : null}
+            {o ? <p className="mt-3 text-[13px] text-muted">{o.active} active · {o.servers} {o.servers === 1 ? "server" : "servers"}</p> : null}
           </Panel>
           <Panel title="Monitors" actions={<Link href="/app/monitors" className="text-[13px] text-muted hover:text-text">Manage</Link>}>
             {o && o.monitors.length ? (

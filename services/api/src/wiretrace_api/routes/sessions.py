@@ -78,7 +78,16 @@ def guest_session(request: Request, response: Response, db: Session = Depends(ge
 
 
 @router.get("/session")
-def get_session(p: Principal = Depends(current_principal)) -> dict[str, object]:
+def get_session(request: Request, db: Session = Depends(get_db)) -> dict[str, object]:
+    """Returns the current session, or null data when there is none (so the app can start one)."""
+    if not request.cookies.get(COOKIE):
+        return envelope(None)
+    try:
+        p = current_principal(request, db)
+    except ApiError as exc:
+        if exc.status == 401:
+            return envelope(None)
+        raise
     return envelope(_session_payload(p.session.csrf_token, p.workspace, p.actor))
 
 
