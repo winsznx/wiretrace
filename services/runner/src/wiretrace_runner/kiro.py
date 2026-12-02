@@ -70,12 +70,13 @@ def kiro_status() -> KiroStatus:
         who = _run([binary, "whoami", "--format", "json"])
     except (OSError, subprocess.TimeoutExpired) as exc:
         return KiroStatus(binary, version, None, f"could not check sign-in: {exc}")
-    # `whoami` exits 0 even when signed out; the JSON `account` field is the real signal.
+    # `whoami` exits 0 even when signed out. Signed out prints {"account":null}; signed in prints the
+    # account type (verified with kiro-cli 3.8.1: {"accountType":"BuilderId",...}).
     try:
-        account = json.loads(who.stdout or "{}").get("account")
+        info = json.loads(who.stdout or "{}")
     except json.JSONDecodeError:
-        account = None
-    authed = who.returncode == 0 and bool(account)
+        info = {}
+    authed = who.returncode == 0 and isinstance(info, dict) and bool(info.get("accountType"))
     detail = "Kiro CLI is signed in." if authed else "Kiro is not authenticated. Sign in using Kiro, then retry."
     if not authed and os.environ.get("KIRO_API_KEY"):
         authed = True
