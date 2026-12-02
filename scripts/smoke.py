@@ -24,6 +24,7 @@ def main() -> int:
     ap.add_argument("--spawn-runner", action="store_true")
     ap.add_argument("--expect", default=None)
     ap.add_argument("--timeout", type=int, default=600)
+    ap.add_argument("--full", action="store_true", help="also reduce, verify the first repair and export")
     ns = ap.parse_args()
 
     c = httpx.Client(base_url=ns.api + "/api/v1", timeout=30)
@@ -64,6 +65,10 @@ def main() -> int:
         for t in data["trials"]:
             print(f"  pair {t['pair_index']} {t['side']:9} {t['code']:10} {t['stage']} {t['duration_ms']}ms "
                   f"proto={t['protocol_version']} :: {t['reason']}")
+        if ns.full and state == "baseline_complete":
+            full_loop(c, h, inv["id"], deadline)
+            data = c.get(f"/investigations/{inv['id']}").json()["data"]
+            state = data["state"]
         if ns.expect and data["outcome"] != ns.expect:
             print(f"FAIL: expected {ns.expect}")
             return 1
@@ -72,6 +77,48 @@ def main() -> int:
         if runner:
             runner.terminate()
             runner.wait(timeout=10)
+
+
+def wait(c: httpx.Client, inv_id: str, states: set[str], deadline: float) -> dict:
+    last = None
+    while time.time() < deadline:
+        data = c.get(f"/investigations/{inv_id}").json()["data"]
+        if data["state"] != last:
+            last = data["state"]
+            print("state:", last)
+        if data["state"] in states:
+            return data
+        time.sleep(2)
+    raise SystemExit("timed out")
+
+
+def full_loop(c: httpx.Client, h: dict, inv_id: str, deadline: float) -> None:
+    scopes = c.get(f"/investigations/{inv_id}/scopes").json()["data"]
+    appr = c.post(f"/investigations/{inv_id}/approvals", headers=h, json={
+        "type": "experiments", "scope_hash": scopes["experiments"], "expected_version": scopes["version"],
+        "decision": "approved"}).json()["data"]
+    r = c.post(f"/investigations/{inv_id}/reduce", headers=h, json={"approval_id": appr["id"]})
+    print("reduce:", r.status_code, r.json().get("data"))
+    data = wait(c, inv_id, {"baseline_complete", "awaiting_repair_approval", "failed", "interrupted"}, deadline)
+    red = data["reduction"]
+    print(f"reduction: {red['status']} removed {red['removed_count']}/{red['original_count']} kept {red['final_atoms']}"
+          f" tests {red['tests_completed']} unresolved {red['unresolved']} cache {red['cache_hits']}")
+    if not data["repairs"]:
+        print("no repair proposals")
+        return
+    repair = data["repairs"][0]
+    print("repair diff:\n" + repair["diff"])
+    scopes = c.get(f"/investigations/{inv_id}/scopes", params={"repair_id": repair["id"]}).json()["data"]
+    appr = c.post(f"/investigations/{inv_id}/approvals", headers=h, json={
+        "type": "repair_test", "scope_hash": scopes["repair_test"], "expected_version": scopes["version"],
+        "decision": "approved", "repair_id": repair["id"]}).json()["data"]
+    r = c.post(f"/repairs/{repair['id']}/verify", headers=h, json={"approval_id": appr["id"]})
+    print("verify:", r.status_code)
+    data = wait(c, inv_id, {"completed", "awaiting_repair_approval", "failed", "interrupted"}, deadline)
+    rep = next(x for x in data["repairs"] if x["id"] == repair["id"])
+    print("repair:", rep["status"], "|", (rep["verification"] or {}).get("summary"))
+    art = c.post(f"/investigations/{inv_id}/artifacts", headers=h, json={"kind": "reproduction_zip"})
+    print("export:", art.status_code, art.json().get("data", {}).get("sha256") or art.json())
 
 
 if __name__ == "__main__":

@@ -67,6 +67,8 @@ async def run_trial(side: Side, server: ServerConfig, probe: ProbeSpec, ctx: Tri
                 versions["kiro_cli"] = ctx.kiro_version
             facts, details = await run_kiro(ws, server, probe, env, ctx.kiro_binary, ctx.kiro_model)
             _add_kiro_events(builder, details)
+            if details.get("credits") is not None:
+                facts.notes.append(f"Kiro reported {details['credits']} credits for this run")
 
         observer = observer_events(ws.read_observer_log(), builder)
         if side == "reference":
@@ -93,15 +95,24 @@ def _add_kiro_events(builder: EventBuilder, details: dict[str, Any]) -> None:
         rtype = str(rec.get("type", ""))
         if rtype in ("_unparsed",):
             continue
-        lowered = rtype.lower()
-        if "tool" in lowered:
-            stage = "invoke"
+        update = (rec.get("data") or {}).get("update") or {}
+        kind = update.get("sessionUpdate") if isinstance(update, dict) else None
+        if kind in ("tool_call", "tool_call_update"):
+            summary = f"Kiro {kind.replace('_', ' ')}: {update.get('title') or update.get('toolCallId')}"
+            if update.get("status"):
+                summary += f" ({update['status']})"
+            builder.add(source="kiro_cli", stage="invoke", status="info", observed=True, summary=summary,
+                        payload=builder.redactor.value(update, builder.report))
         elif rtype == "runError":
-            stage = "close"
-        else:
-            continue
-        builder.add(source="kiro_cli", stage=stage, status="error" if rtype == "runError" else "info",
-                    summary=f"Kiro stream-json {rtype}", payload=builder.redactor.value(rec, builder.report))
+            builder.add(source="kiro_cli", stage="close", status="error", summary="Kiro run error",
+                        payload=builder.redactor.value(rec.get("data"), builder.report))
+        elif rtype == "runFinished":
+            data = rec.get("data") or {}
+            builder.add(source="kiro_cli", stage="close", status="info",
+                        summary=f"Kiro run finished: {data.get('status')} ({data.get('stopReason')})")
+        elif rtype == "sandboxStatus":
+            builder.add(source="kiro_cli", stage="process_start", status="info", observed=True,
+                        summary=f"Kiro sandbox {(rec.get('data') or {}).get('status')}")
 
 
 def _finish(

@@ -51,3 +51,13 @@ def test_sensitive_keys_url_credentials_and_tokens() -> None:
     assert "ghp_" not in out["note"]
     assert out["env"]["GITHUB_TOKEN"] == REDACTED
     assert out["env"]["LOG_LEVEL"] == "debug"
+
+
+def test_key_matching_is_whole_word() -> None:
+    from wiretrace_runner.redact import sensitive_key
+
+    for key in ("GITHUB_TOKEN", "apiKey", "api_key", "X-Auth-Token", "Authorization", "client_secret", "password",
+                "AWS_SECRET_ACCESS_KEY", "Set-Cookie"):
+        assert sensitive_key(key), key
+    for key in ("sessionId", "sessionUpdate", "tokens", "LOG_LEVEL", "author", "keyboard"):
+        assert not sensitive_key(key), key

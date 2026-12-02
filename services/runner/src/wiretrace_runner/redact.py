@@ -16,11 +16,28 @@ from typing import Any
 
 REDACTED = "[REDACTED]"
 
-SENSITIVE_KEY = re.compile(
-    r"(pass(word|wd)?|secret|token|api[_-]?key|apikey|auth(orization)?|cookie|credential|private[_-]?key|"
-    r"session|bearer|access[_-]?key|client[_-]?secret|signature)",
-    re.IGNORECASE,
-)
+SENSITIVE_WORDS = frozenset({
+    "password", "passwd", "pwd", "secret", "token", "apikey", "authorization", "auth", "cookie", "credential",
+    "credentials", "bearer", "signature", "passphrase", "privatekey",
+})
+SENSITIVE_PAIRS = frozenset({
+    ("api", "key"), ("private", "key"), ("access", "key"), ("client", "secret"), ("session", "token"),
+    ("refresh", "token"), ("access", "token"), ("secret", "key"), ("set", "cookie"),
+})
+_WORD_SPLIT = re.compile(r"[^A-Za-z0-9]+|(?<=[a-z0-9])(?=[A-Z])")
+
+
+def _words(key: str) -> list[str]:
+    return [w.lower() for w in _WORD_SPLIT.split(key) if w]
+
+
+def sensitive_key(key: str) -> bool:
+    """Whole-word match: `GITHUB_TOKEN`, `apiKey`, `X-Auth-Token` are sensitive; `sessionId`, `tokens` are not."""
+    words = _words(key)
+    if any(w in SENSITIVE_WORDS for w in words):
+        return True
+    return any((a, b) in SENSITIVE_PAIRS for a, b in zip(words, words[1:], strict=False))
+
 
 TOKEN_PATTERNS: tuple[re.Pattern[str], ...] = (
     re.compile(r"gh[pousr]_[A-Za-z0-9]{20,}"),
@@ -129,7 +146,7 @@ class Redactor:
             for key, item in value.items():
                 child = f"{path}.{key}"
                 safe_key = self.text(str(key), report, child)
-                if SENSITIVE_KEY.search(str(key)) and isinstance(item, (str, int, float)) and item != "":
+                if sensitive_key(str(key)) and isinstance(item, (str, int, float)) and item != "":
                     result[safe_key] = REDACTED
                     report.keys += 1
                     report.paths.append(child)
@@ -147,4 +164,4 @@ class Redactor:
 
 
 def is_sensitive_env_key(key: str) -> bool:
-    return bool(SENSITIVE_KEY.search(key))
+    return sensitive_key(key)

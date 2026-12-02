@@ -49,7 +49,7 @@ def server_and_probe(db: Session, inv: Investigation) -> tuple[ServerConfig, Pro
 
 def default_budget(origin: str) -> dict[str, Any]:
     settings = get_settings()
-    if origin == "curated":
+    if origin == "curated" and settings.hosted:
         return {"max_pairs": 8, "max_trial_seconds": 120, "max_wall_minutes": 10, "repetitions": 2}
     return {"max_pairs": settings.wiretrace_max_pairs, "max_trial_seconds": settings.wiretrace_max_trial_seconds,
             "max_wall_minutes": 30, "repetitions": 2}
@@ -94,7 +94,7 @@ def create_investigation(db: Session, workspace_id: uuid.UUID, probe_row: Probe,
     settings = get_settings()
     if merged["max_pairs"] > 60 or merged["max_trial_seconds"] > 300:
         raise ApiError(422, "budget_exceeds_limit", "Budget too large", "Budget exceeds the configured maximum.")
-    if origin == "curated":
+    if origin == "curated" and settings.hosted:
         merged["max_pairs"] = min(merged["max_pairs"], 8)
     else:
         merged["max_pairs"] = min(merged["max_pairs"], max(settings.wiretrace_max_pairs, 1) if parent_id is None

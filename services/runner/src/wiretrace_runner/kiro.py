@@ -67,10 +67,15 @@ def kiro_status() -> KiroStatus:
         return KiroStatus(binary, None, None, f"could not run kiro-cli --version: {exc}")
     version = (ver.stdout or ver.stderr).strip().splitlines()[0] if (ver.stdout or ver.stderr).strip() else None
     try:
-        who = _run([binary, "whoami"])
+        who = _run([binary, "whoami", "--format", "json"])
     except (OSError, subprocess.TimeoutExpired) as exc:
         return KiroStatus(binary, version, None, f"could not check sign-in: {exc}")
-    authed = who.returncode == 0
+    # `whoami` exits 0 even when signed out; the JSON `account` field is the real signal.
+    try:
+        account = json.loads(who.stdout or "{}").get("account")
+    except json.JSONDecodeError:
+        account = None
+    authed = who.returncode == 0 and bool(account)
     detail = "Kiro CLI is signed in." if authed else "Kiro is not authenticated. Sign in using Kiro, then retry."
     if not authed and os.environ.get("KIRO_API_KEY"):
         authed = True
@@ -126,6 +131,8 @@ def build_argv(binary: str, server: ServerConfig, probe: ProbeSpec, model: str |
 
 
 def _parse_stream(lines: list[str]) -> tuple[list[dict[str, Any]], list[dict[str, Any]], dict[str, Any] | None]:
+    """Parse V3 `--output-format stream-json` (ACP payload schema). Tool calls arrive as
+    `sessionUpdate` records whose `update.sessionUpdate` is `tool_call` or `tool_call_update`."""
     records: list[dict[str, Any]] = []
     tool_uses: list[dict[str, Any]] = []
     run_error: dict[str, Any] | None = None
@@ -140,15 +147,34 @@ def _parse_stream(lines: list[str]) -> tuple[list[dict[str, Any]], list[dict[str
             continue
         if not isinstance(rec, dict):
             continue
-        records.append(rec)
         rtype = str(rec.get("type", ""))
+        data = rec.get("data") if isinstance(rec.get("data"), dict) else {}
         if rtype == "runError":
-            run_error = rec.get("data") if isinstance(rec.get("data"), dict) else {"message": str(rec.get("data"))}
-        data = rec.get("data") if isinstance(rec.get("data"), dict) else rec
-        if "tool" in rtype.lower():
-            name = data.get("name") or data.get("toolName") or data.get("tool") or data.get("id")
-            tool_uses.append({"type": rtype, "name": name})
+            run_error = data or {"message": str(rec.get("data"))}
+        update = data.get("update") if isinstance(data.get("update"), dict) else {}
+        kind = str(update.get("sessionUpdate", ""))
+        if rtype == "sessionUpdate" and kind in ("agent_message_chunk", "agent_thought_chunk", "usage_update"):
+            continue  # streamed text and usage chunks are summarized by runFinished and metadata
+        records.append(rec)
+        if rtype == "sessionUpdate" and kind in ("tool_call", "tool_call_update"):
+            tool_uses.append({"type": kind, "name": update.get("title"), "kind": update.get("kind"),
+                              "status": update.get("status"), "tool_call_id": update.get("toolCallId"),
+                              "raw_input": update.get("rawInput")})
     return records, tool_uses, run_error
+
+
+def metering(records: list[dict[str, Any]]) -> float | None:
+    """Credits Kiro reported for the run (`metadata.meteringUsage`). None when not reported."""
+    total = 0.0
+    seen = False
+    for rec in records:
+        if rec.get("type") != "metadata":
+            continue
+        for item in (rec.get("data") or {}).get("meteringUsage") or []:
+            if isinstance(item, dict) and item.get("unit") == "credit":
+                total += float(item.get("value") or 0)
+                seen = True
+    return round(total, 6) if seen else None
 
 
 async def run_kiro(
@@ -217,6 +243,10 @@ async def run_kiro(
         facts.kiro_run_error = facts.kiro_run_error or {"message": "agent unavailable (exit 4)"}
     stderr_text = stderr_path.read_text(encoding="utf-8", errors="replace")
     details["stream_record_types"] = sorted({str(r.get("type")) for r in records})
+    details["credits"] = metering(records)
+    details["tool_uses"] = tool_uses
+    finished = next((r for r in records if r.get("type") == "runFinished"), None)
+    details["run_finished"] = (finished or {}).get("data")
     details["stream_records"] = records[:400]
     details["stderr_tail"] = stderr_text[-4000:]
     return facts, details
