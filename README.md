@@ -76,13 +76,15 @@ Measured on Dec 2 and 3, 2026 with Kiro CLI 3.8.1 and MCP Python SDK 2.3.0, on m
 
 | Scenario | Result | Evidence |
 |---|---|---|
+| Healthy server | Both clients called the tool and got the expected response, 2 of 2 paired runs | [shared run c00e15d9](https://wiretrace-gray.vercel.app/runs/c00e15d9-d627-4b4f-a38b-407e771b6b27) (hosted, Linux) |
 | Slow startup (8 s) with `timeout: 3000` | Kiro exited with code 3 at connect while the reference client passed, 2 of 2 paired runs | [shared run 6aee11b1](https://wiretrace-gray.vercel.app/runs/6aee11b1-10e6-45f2-a821-8de85d2b878a) (hosted, Linux) |
-| Same, reduced | 4 of 5 optional settings removed; only `timeout` was needed. Status `1_minimal_for_declared_atoms`, 4 oracle tests, confirmed fresh | run 22a5a973 (local, macOS) |
-| Same, repaired | `timeout 3000 → 60000` verified: original failure reproduced 2/2, both clients passed 2/2 | [shared run 22a5a973](https://wiretrace-gray.vercel.app/runs/22a5a973-c43e-441e-9825-372da060a2fb) when published from the local workspace |
-| Crew worker hypothesis `timeout = 15000` | Contradicted: failure reproduced 2/2. Kiro waited about 7.5 s on `server/discover`, restarted the server, waited about 7.5 s on `initialize`, and gave up both times | run eb1f05af, experiment 1 |
-| Server-supplied skill, not approved | Kiro sent `skills/list`; its load attempt was not permitted and it never read `SKILL.md`; the probe passed | `uv run python` against `wiretrace-skills-fixture`, see [docs/verification.md](docs/verification.md) |
-| Server-supplied skill, approved for `mcp/skills::*` | Kiro sent `skills/list`, read `SKILL.md` with `resources/read`, loaded the skill, then called the tool | same |
-| Kiro trial cost | About 0.12 credits when Kiro reaches the model, 0 when it fails at MCP startup (from `metadata.meteringUsage`) | stream-json records on every Kiro trial |
+| Same, reduced | 4 of 5 optional settings removed; only `timeout` was needed. Status `1_minimal_for_declared_atoms`, 4 oracle tests, confirmed fresh | run 22a5a973 (local, macOS), `uv run python scripts/smoke.py --spawn-runner --scenario startup-timeout --full` |
+| Same, repaired | `timeout 3000 → 60000` verified: original failure reproduced 2/2, both clients passed 2/2 | [shared run 7ddfc2b0](https://wiretrace-gray.vercel.app/runs/7ddfc2b0-65b7-47f1-996f-f4e8ff0322d2) (hosted, Linux) |
+| Crew worker hypotheses `timeout = 15000` and `timeout = 10000` | Both contradicted: failure reproduced 2/2 each. Kiro waited about 7.5 s on `server/discover`, restarted the server, waited about 7.5 s on `initialize`, and gave up both times | Conductor session on investigation eb1f05af, experiments proposed by `environment_investigator` and `reduction_investigator` (local, macOS) |
+| Tool error on both sides | Both clients called the tool and both saw the same error result, so Wiretrace reports a shared server failure, 2 of 2 | [shared run c77baaa1](https://wiretrace-gray.vercel.app/runs/c77baaa1-1b3d-47a1-9cca-8c15155c6f94) (hosted, Linux) |
+| Server-supplied skill, not approved | Kiro sent `skills/list`; its load attempt was not permitted and it never read `SKILL.md`; the probe passed 2/2 | [shared run e6bc6994](https://wiretrace-gray.vercel.app/runs/e6bc6994-03b3-4b32-8c75-aff4bafb8431) (hosted, Linux) |
+| Server-supplied skill, approved for `mcp/skills::*` | Kiro sent `skills/list`, loaded `mcp/skills::wiretrace-probe-check`, then called the tool, 2/2. Locally the trace also shows `resources/read` of `SKILL.md` | [shared run fc4da425](https://wiretrace-gray.vercel.app/runs/fc4da425-e630-48b8-85f1-125d5f135d38) (hosted, Linux), [docs/verification.md](docs/verification.md) |
+| Kiro trial cost | 0.04 to 0.12 credits when Kiro reaches the model, 0 when it fails at MCP startup (from `metadata.meteringUsage`). The Conductor session that ran the two worker experiments used 17.2 credits | stream-json records on every Kiro trial, shown as trial notes |
 
 Repeat any scenario with the [Quick start](#quick-start) below, or open **Examples** in the live app.
 
