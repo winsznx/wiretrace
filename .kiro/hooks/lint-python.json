@@ -1,0 +1,13 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "Lint edited Python",
+      "description": "Runs ruff on Python files the agent just wrote and feeds findings back to the agent.",
+      "trigger": "PostToolUse",
+      "matcher": "write",
+      "action": { "type": "command", "command": "python3 .kiro/hooks/scripts/wiretrace_hook.py lint" },
+      "timeout": 60
+    }
+  ]
+}

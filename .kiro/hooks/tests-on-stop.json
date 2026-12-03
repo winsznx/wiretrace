@@ -1,0 +1,12 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "Runner tests before finishing",
+      "description": "Runs the runner unit and property tests when the agent stops; asks it to keep working if they fail.",
+      "trigger": "Stop",
+      "action": { "type": "command", "command": "python3 .kiro/hooks/scripts/wiretrace_hook.py tests" },
+      "timeout": 300
+    }
+  ]
+}

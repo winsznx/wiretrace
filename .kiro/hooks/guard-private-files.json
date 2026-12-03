@@ -1,0 +1,21 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "Block writes to private files",
+      "description": "internal/ notes, .env files, keys and local credential stores are never written by an agent.",
+      "trigger": "PreToolUse",
+      "matcher": "write",
+      "action": { "type": "command", "command": "python3 .kiro/hooks/scripts/wiretrace_hook.py guard-write" },
+      "timeout": 10
+    },
+    {
+      "name": "Block risky shell commands",
+      "description": "Agents cannot push, publish releases, read secrets or pass --trust-all-tools.",
+      "trigger": "PreToolUse",
+      "matcher": "shell",
+      "action": { "type": "command", "command": "python3 .kiro/hooks/scripts/wiretrace_hook.py guard-shell" },
+      "timeout": 10
+    }
+  ]
+}
