@@ -1,0 +1,28 @@
+name: live-kiro
+
+# Real Kiro CLI trials. Manual and protected: runs only with the KIRO_API_KEY secret in the
+# `live-kiro` environment, which requires an eligible Kiro plan. It never runs on pull requests.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  live:
+    runs-on: ubuntu-24.04
+    environment: live-kiro
+    env:
+      KIRO_API_KEY: ${{ secrets.KIRO_API_KEY }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          python-version: "3.13"
+      - run: uv sync --frozen
+      - name: Install Kiro CLI (official installer)
+        run: curl -fsSL https://cli.kiro.dev/install | bash && echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+      - name: Fail visibly when no key is configured
+        run: test -n "$KIRO_API_KEY" || { echo "KIRO_API_KEY is not configured; live suite not run"; exit 1; }
+      - run: uv run wiretrace doctor
+      - run: uv run pytest services/runner/tests -q -m kiro -rs
