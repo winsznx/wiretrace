@@ -64,7 +64,7 @@ def guest_session(request: Request, response: Response, db: Session = Depends(ge
     s = get_settings()
     if not s.hosted:
         raise ApiError(403, "hosted_only", "Forbidden", "Guest sessions are only available on the hosted app.")
-    limit(f"guest:{request.client.host if request.client else 'unknown'}", 10, 3600)
+    limit(f"guest:{request.client.host if request.client else 'unknown'}", 30, 3600)
     ttl = timedelta(hours=s.wiretrace_guest_retention_hours)
     ws = Workspace(mode="guest", name="Guest workspace", retention_hours=s.wiretrace_guest_retention_hours,
                    expires_at=now() + ttl)

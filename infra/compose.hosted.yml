@@ -1,0 +1,72 @@
+# Hosted Wiretrace on a shared Docker host behind an existing Caddy edge.
+#   docker compose -f infra/compose.hosted.yml --env-file .env.hosted up -d --build
+# The API joins the edge network named by EDGE_NETWORK; the database and worker stay private.
+name: wiretrace
+
+services:
+  wiretrace-db:
+    image: postgres:17.6-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: wiretrace
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD}
+      POSTGRES_DB: wiretrace
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    networks: [internal]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U wiretrace -d wiretrace"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    mem_limit: 384m
+
+  wiretrace-api:
+    build:
+      context: ..
+      dockerfile: infra/api.Dockerfile
+    restart: unless-stopped
+    env_file: ../.env.hosted
+    environment:
+      WIRETRACE_MODE: hosted
+      DATABASE_URL: postgresql+psycopg://wiretrace:${POSTGRES_PASSWORD}@wiretrace-db:5432/wiretrace
+    volumes:
+      - artifacts:/data/artifacts
+    networks: [internal, edge]
+    depends_on:
+      wiretrace-db:
+        condition: service_healthy
+    read_only: true
+    tmpfs: ["/tmp"]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 512m
+
+  wiretrace-worker:
+    build:
+      context: ..
+      dockerfile: infra/worker.Dockerfile
+    restart: unless-stopped
+    environment:
+      API_BASE_URL: http://wiretrace-api:8000
+      WIRETRACE_RUNNER_TOKEN: ${RUNNER_PAIRING_SECRET:?set RUNNER_PAIRING_SECRET}
+      WIRETRACE_WORKER_MODE: hosted
+    volumes:
+      - worker-home:/home/worker
+    networks: [internal]
+    depends_on: [wiretrace-api]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    pids_limit: 512
+    mem_limit: 1536m
+
+volumes:
+  pgdata:
+  artifacts:
+  worker-home:
+
+networks:
+  internal:
+  edge:
+    external: true
+    name: ${EDGE_NETWORK:-compose_default}
