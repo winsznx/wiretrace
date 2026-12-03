@@ -44,3 +44,6 @@ test-results/
 .DS_Store
 .idea/
 .vscode/
+
+# Vercel CLI link state
+.vercel/

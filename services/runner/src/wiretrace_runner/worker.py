@@ -261,6 +261,7 @@ class JobRunner:
 
 async def run_worker(api_base: str, token: str | None, name: str) -> int:
     logging.basicConfig(level=os.environ.get("LOG_LEVEL", "INFO"), format="%(asctime)s %(levelname)s %(message)s")
+    logging.getLogger("httpx").setLevel(logging.WARNING)
     state = _load_state(api_base)
     if token and (state is None or token.startswith(("wtp_",)) or os.environ.get("WIRETRACE_WORKER_MODE") == "hosted"):
         state = await pair(api_base, token, name)

@@ -17,4 +17,4 @@ RUN useradd --system --uid 10001 --home /home/wiretrace --create-home wiretrace 
 USER wiretrace
 ENV PATH="/app/.venv/bin:$PATH" WIRETRACE_SCENARIO_CATALOG=/app/examples/catalog/scenarios.json ARTIFACT_DIR=/data/artifacts
 EXPOSE 8000
-CMD ["sh", "-c", "alembic -c services/api/alembic.ini upgrade head && exec uvicorn wiretrace_api.asgi:app --host 0.0.0.0 --port 8000 --proxy-headers --forwarded-allow-ips='*'"]
+CMD ["sh", "-c", "alembic -c services/api/alembic.ini upgrade head && exec uvicorn wiretrace_api.asgi:app --host 0.0.0.0 --port 8000 --proxy-headers --forwarded-allow-ips='*' --no-access-log"]

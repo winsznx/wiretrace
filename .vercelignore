@@ -1,0 +1,17 @@
+internal/
+.env
+.env.*
+!.env.example
+services/
+infra/
+scripts/
+examples/
+tests/
+.kiro/
+.github/
+data/
+artifacts/
+.venv/
+**/node_modules/
+**/.next/
+*.log

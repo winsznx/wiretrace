@@ -53,8 +53,9 @@ def create_app() -> FastAPI:
         response.headers["x-request-id"] = rid[:64]
         response.headers["x-content-type-options"] = "nosniff"
         response.headers["referrer-policy"] = "no-referrer"
-        log.info("%s %s %s %.1fms rid=%s", request.method, request.url.path, response.status_code,
-                 (time.monotonic() - started) * 1000, rid[:64])
+        quiet = request.url.path.startswith(("/api/v1/runner/", "/healthz")) and response.status_code < 400
+        log.log(logging.DEBUG if quiet else logging.INFO, "%s %s %s %.1fms rid=%s", request.method, request.url.path,
+                response.status_code, (time.monotonic() - started) * 1000, rid[:64])
         return response
 
     app.add_exception_handler(ApiError, api_error_handler)
