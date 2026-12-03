@@ -17,7 +17,7 @@ wiretrace-status-fixture = "wiretrace_runner.fixtures.status_server:main"
 wiretrace-skills-fixture = "wiretrace_runner.fixtures.skills_server:main"
 
 [build-system]
-requires = ["hatchling>=1.27"]
+requires = ["hatchling>=1.33.0"]
 build-backend = "hatchling.build"
 
 [tool.hatch.build.targets.wheel]
