@@ -87,6 +87,7 @@ def public_run(inv_id: uuid.UUID, db: Session = Depends(get_db)) -> dict[str, An
                     "duration_ms": t.result.get("duration_ms"), "versions": t.result.get("versions"),
                     "protocol_version": t.result.get("protocol_version"),
                     "invocation_observed": t.result.get("invocation_observed"),
+                    "notes": t.result.get("notes") or [],
                     "experiment_id": None, "repair_id": None} for t in trials],
         "created_at": iso(inv.created_at), "finished_at": iso(inv.finished_at),
         "published_at": iso(inv.published_at),

@@ -103,6 +103,7 @@ export type TrialRow = {
   versions: Record<string, string>;
   protocol_version: string | null;
   invocation_observed: boolean;
+  notes?: string[];
   experiment_id: string | null;
   repair_id: string | null;
 };

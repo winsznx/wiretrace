@@ -166,6 +166,7 @@ def get_investigation(inv_id: uuid.UUID, p: Principal = Depends(current_principa
                     "duration_ms": t.result.get("duration_ms"), "versions": t.result.get("versions"),
                     "protocol_version": t.result.get("protocol_version"),
                     "invocation_observed": t.result.get("invocation_observed"),
+                    "notes": t.result.get("notes") or [],
                     "experiment_id": str(t.experiment_id) if t.experiment_id else None,
                     "repair_id": str(t.repair_id) if t.repair_id else None} for t in pair_rows],
         "allowed_mutations": allowed_mutations(db, inv) if inv.state == "baseline_complete" else [],

@@ -1,0 +1,24 @@
+name: Bug report
+description: Something in Wiretrace behaves differently from what the docs say
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: Include the run ID and what you expected instead.
+    validations:
+      required: true
+  - type: textarea
+    id: versions
+    attributes:
+      label: Versions
+      description: Output of `uv run wiretrace doctor` (it contains no secrets).
+      render: json
+    validations:
+      required: true
+  - type: textarea
+    id: repro
+    attributes:
+      label: Reproduction
+      description: Attach the reproduction ZIP from Reports if you can. Review it before sharing.

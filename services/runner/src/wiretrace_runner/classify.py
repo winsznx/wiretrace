@@ -116,6 +116,12 @@ def classify(
             return TrialResult(code=TrialCode.FAIL, reason="Kiro CLI reported MCP startup failure (exit 3)",
                                stage=stage, failure_class="mcp_startup_failed",
                                error_pattern=f"exit_3_at_{stage}", **base)
+        if facts.timed_out and stage == "invoke":
+            # The protocol worked (tools were listed); the agent just did not act before the deadline.
+            # That is not evidence about the server, so it is unresolved rather than a failure.
+            return TrialResult(code=TrialCode.UNRESOLVED,
+                               reason="the client listed the tools but did not call the selected tool before the "
+                                      "trial deadline", stage=stage, failure_class="client_not_invoked", **base)
         if facts.timed_out:
             return TrialResult(code=TrialCode.FAIL, reason=f"trial deadline reached at stage {stage}", stage=stage,
                                failure_class="timeout", error_pattern=f"timeout_at_{stage}", **base)

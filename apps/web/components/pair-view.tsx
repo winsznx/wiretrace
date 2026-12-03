@@ -50,6 +50,11 @@ export function PairView({ investigationId, reference, kiro, showEvents = true, 
                   {t.versions?.kiro_cli ? ` · ${t.versions.kiro_cli}` : ""}
                   {t.stage ? ` · ${stagePlain(t.stage)}` : ""}
                 </p>
+                {t.notes?.length ? (
+                  <ul className="mt-2 space-y-1 text-[12.5px] text-text-2">
+                    {t.notes.map((n) => <li key={n}>· {n.charAt(0).toUpperCase() + n.slice(1)}</li>)}
+                  </ul>
+                ) : null}
               </>
             ) : (
               <p className="text-sm text-muted">Not run yet.</p>
