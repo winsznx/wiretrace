@@ -27,7 +27,7 @@ export default function AllTracesPage() {
         <ul className="divide-y divide-line rounded-lg border border-line bg-panel">
           {data.data.map((t) => (
             <li key={t.id}>
-              <Link href={`/app/investigations/${t.investigation_id}/traces`} className="grid gap-2 px-4 py-2.5 hover:bg-panel-2 md:grid-cols-[120px_110px_1fr_160px]">
+              <Link href={`/app/investigations/${t.investigation_id}/traces`} className="grid gap-2 px-4 py-2.5 hover:bg-surface-muted md:grid-cols-[120px_110px_1fr_160px]">
                 <span className={t.side === "kiro" ? "text-kiro" : "text-ref"}>{t.side === "kiro" ? "Kiro CLI" : "Reference SDK"}</span>
                 <Status tone={codeTone(t.code)}>{t.code}</Status>
                 <span className="truncate text-sm">{t.reason}</span>

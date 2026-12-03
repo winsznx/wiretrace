@@ -6,7 +6,7 @@ import { Status } from "./ui/primitives";
 export function RunRow({ inv }: { inv: Investigation }) {
   return (
     <li>
-      <Link href={`/app/investigations/${inv.id}`} className="grid grid-cols-[1fr_auto] items-center gap-3 rounded-md px-3 py-2.5 hover:bg-panel-2 md:grid-cols-[minmax(0,1fr)_180px_150px_150px]">
+      <Link href={`/app/investigations/${inv.id}`} className="grid grid-cols-[1fr_auto] items-center gap-3 rounded-md px-3 py-2.5 hover:bg-surface-muted md:grid-cols-[minmax(0,1fr)_180px_150px_150px]">
         <span className="min-w-0">
           <span className="block truncate font-medium">
             {inv.scenario_id ? inv.scenario_id.replace(/-/g, " ") : inv.server_name ?? "Investigation"}

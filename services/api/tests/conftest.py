@@ -7,7 +7,10 @@ from collections.abc import Iterator
 import pytest
 
 os.environ.setdefault("SESSION_SECRET", "test-session-secret-0123456789abcdef0123456789")
-os.environ.setdefault("DATABASE_URL", "postgresql+psycopg://wiretrace:wiretrace@127.0.0.1:5442/wiretrace")
+# Tests never touch the development database: they use <db>_test, created and migrated on demand.
+_BASE_URL = os.environ.get("DATABASE_URL", "postgresql+psycopg://wiretrace:wiretrace@127.0.0.1:5442/wiretrace")
+_TEST_URL = os.environ.get("TEST_DATABASE_URL") or _BASE_URL.rsplit("/", 1)[0] + "/" + _BASE_URL.rsplit("/", 1)[1] + "_test"
+os.environ["DATABASE_URL"] = _TEST_URL
 os.environ.setdefault("WIRETRACE_MODE", "local")
 os.environ["WIRETRACE_HOME"] = tempfile.mkdtemp(prefix="wiretrace-test-home-")
 
@@ -18,18 +21,29 @@ from wiretrace_api.db import get_engine  # noqa: E402
 from wiretrace_api.ratelimit import reset  # noqa: E402
 
 
-def _db_available() -> bool:
+def _prepare_test_database() -> bool:
+    from sqlalchemy import create_engine
+    from wiretrace_api.models import Base
+
+    admin_url, name = _TEST_URL.rsplit("/", 1)
     try:
+        admin = create_engine(admin_url + "/postgres", isolation_level="AUTOCOMMIT")
+        with admin.connect() as conn:
+            exists = conn.execute(text("select 1 from pg_database where datname = :n"), {"n": name}).scalar()
+            if not exists:
+                conn.execute(text(f'create database "{name}"'))
+        admin.dispose()
+        Base.metadata.create_all(get_engine())
         with get_engine().connect() as conn:
             conn.execute(text("select 1 from workspaces limit 1"))
         return True
-    except Exception:  # noqa: BLE001
+    except Exception:  # noqa: BLE001 - any failure means the suite cannot run here
         return False
 
 
 @pytest.fixture(scope="session")
 def app():  # type: ignore[no-untyped-def]
-    if not _db_available():
+    if not _prepare_test_database():
         pytest.skip("PostgreSQL with migrations applied is required (docker compose up -d db; alembic upgrade head)")
     return create_app()
 

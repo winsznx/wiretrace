@@ -2,6 +2,7 @@
 services:
   db:
     image: postgres:17.6-alpine
+    restart: unless-stopped
     environment:
       POSTGRES_USER: wiretrace
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-wiretrace}

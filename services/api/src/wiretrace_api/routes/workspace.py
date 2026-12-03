@@ -21,6 +21,13 @@ from ..settings import get_settings
 router = APIRouter(tags=["workspace"])
 
 
+def _server_name(db: Session, inv: Investigation) -> str | None:
+    from ..models import ServerRevision
+
+    rev = db.get(ServerRevision, inv.server_revision_id)
+    return rev.config.get("name") if rev else None
+
+
 @router.get("/overview")
 def overview(p: Principal = Depends(current_principal), db: Session = Depends(get_db)) -> dict[str, Any]:
     ws = p.workspace_id
@@ -37,7 +44,7 @@ def overview(p: Principal = Depends(current_principal), db: Session = Depends(ge
         "state_counts": states, "outcome_counts": outcomes,
         "active": sum(v for k, v in states.items() if k in ACTIVE),
         "servers": servers,
-        "recent": [investigation_out(i, None) for i in recent],
+        "recent": [investigation_out(i, _server_name(db, i)) for i in recent],
         "monitors": [{"id": str(m.id), "name": m.name, "status": m.status, "last_outcome": m.last_outcome,
                       "next_due_at": iso(m.next_due_at)} for m in monitors],
     })

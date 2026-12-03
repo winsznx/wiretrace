@@ -77,3 +77,28 @@ export function bytes(n: number): string {
 
 export const ACTIVE_STATES = new Set(["queued", "baseline_running", "comparing", "investigating", "reducing", "verifying_repair", "cancel_requested"]);
 export const TERMINAL_STATES = new Set(["completed", "cancelled", "failed", "interrupted"]);
+
+/** Plain names for engine stages, shared by every view. */
+export const STAGE_PLAIN: Record<string, string> = {
+  process_start: "Start",
+  transport_ready: "Connect",
+  handshake: "Handshake",
+  legacy_initialize: "Handshake",
+  discovery: "Handshake",
+  list: "List tools",
+  invoke: "Tool call",
+  response: "Response",
+  close: "Close",
+  capability: "Other messages",
+};
+
+export const STAGE_STATUS_PLAIN: Record<string, string> = {
+  ok: "got a reply",
+  error: "failed",
+  incomplete: "sent a request and got no reply",
+  not_observed: "never got there",
+};
+
+export function stagePlain(stage: string | null | undefined): string {
+  return stage ? STAGE_PLAIN[stage] ?? stage.replace(/_/g, " ") : "Not recorded";
+}

@@ -111,7 +111,7 @@ export function ServerForm({ initialJson, initialEntry, submitLabel, onSubmit }:
                             key={i}
                             aria-pressed={inGroup}
                             onClick={() => setOptional((prev) => (inGroup ? prev.filter((g) => !g.includes(i)) : [...prev, a.startsWith("-") && i + 1 < args.length && !args[i + 1]!.startsWith("-") ? [i, i + 1] : [i]]))}
-                            className={`rounded border px-2 py-0.5 font-mono text-[12px] ${inGroup ? "border-ref text-ref" : "border-line text-muted"}`}
+                            className={`rounded border px-2 py-0.5 font-mono text-[12px] ${inGroup ? "border-kiro bg-kiro-soft text-kiro" : "border-line text-muted"}`}
                           >
                             {a}
                           </button>

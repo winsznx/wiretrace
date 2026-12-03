@@ -3,7 +3,7 @@
 import { useMemo, useState } from "react";
 import useSWR from "swr";
 import { fetcher } from "@/lib/api";
-import { codeTone, ms } from "@/lib/format";
+import { codeTone, ms, stagePlain } from "@/lib/format";
 import { firstDivergence, lane, STAGE_LABEL, type Comparable } from "@/lib/stages";
 import type { TraceEvent, TrialRow } from "@/lib/types";
 import { LaneTrace } from "./lane-trace";
@@ -37,7 +37,7 @@ export function PairView({ investigationId, reference, kiro, showEvents = true }
       <LaneTrace reference={refLane} kiro={kiroLane} divergence={divergence} selected={selected} onSelect={(side, stage) => setSelected({ side, stage })} caption="Select a stage to inspect its events." />
       <div className="grid gap-3 md:grid-cols-2">
         {[reference, kiro].map((t, i) => (
-          <div key={i} className={`rounded-md border-l-4 bg-panel-2 px-4 py-3 ${i === 0 ? "border-ref" : "border-kiro"}`}>
+          <div key={i} className={`rounded-2xl border-l-4 bg-surface-muted px-4 py-3 ${i === 0 ? "border-ref" : "border-kiro"}`}>
             <p className="text-[13px] font-semibold">{i === 0 ? "Reference SDK" : "Kiro CLI"}</p>
             {t ? (
               <>
@@ -47,7 +47,7 @@ export function PairView({ investigationId, reference, kiro, showEvents = true }
                   {ms(t.duration_ms)}
                   {t.protocol_version ? ` · protocol ${t.protocol_version}` : ""}
                   {t.versions?.kiro_cli ? ` · ${t.versions.kiro_cli}` : ""}
-                  {t.stage ? ` · stage ${t.stage}` : ""}
+                  {t.stage ? ` · ${stagePlain(t.stage)}` : ""}
                 </p>
               </>
             ) : (

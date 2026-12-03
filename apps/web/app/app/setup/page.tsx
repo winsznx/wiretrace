@@ -101,7 +101,7 @@ export default function SetupPage() {
                 Run this on the machine where Kiro CLI is installed and signed in:
                 {pairing ? (
                   <div className="mt-2 space-y-1">
-                    <pre className="overflow-x-auto rounded-md border border-line bg-field p-2.5 font-mono text-[12px]">uv run {pairing.command}</pre>
+                    <pre className="overflow-x-auto rounded-md border border-line bg-surface-muted p-2.5 font-mono text-[12px]">uv run {pairing.command}</pre>
                     <CopyText value={`uv run ${pairing.command}`} label="runner command" display="Copy command" />
                     <p className="text-[12.5px] text-muted">Expires {when(pairing.expires_at)}. The token is shown once.</p>
                   </div>

@@ -5,7 +5,7 @@ import { COMPARABLE, STAGE_LABEL, type Comparable, type LaneCell, type LaneStatu
 const STATUS_WORD: Record<LaneStatus, string> = { ok: "observed", error: "failed", incomplete: "no reply", not_observed: "not observed" };
 
 function Node({ status, color }: { status: LaneStatus; color: string }) {
-  if (status === "not_observed") return <circle r="5" fill="var(--field)" stroke="var(--line)" strokeWidth="1.5" strokeDasharray="2 2" />;
+  if (status === "not_observed") return <circle r="5" fill="var(--canvas)" stroke="var(--line-strong)" strokeWidth="1.5" strokeDasharray="2 2" />;
   if (status === "error")
     return (
       <g stroke="var(--fail)" strokeWidth="2.4" strokeLinecap="round">
@@ -13,7 +13,7 @@ function Node({ status, color }: { status: LaneStatus; color: string }) {
         <line x1="5" y1="-5" x2="-5" y2="5" />
       </g>
     );
-  if (status === "incomplete") return <circle r="5.5" fill="var(--field)" stroke="var(--warn)" strokeWidth="2" />;
+  if (status === "incomplete") return <circle r="5.5" fill="var(--canvas)" stroke="var(--warn)" strokeWidth="2" />;
   return <circle r="5.5" fill={color} />;
 }
 
@@ -54,7 +54,7 @@ export function LaneTrace({
         {COMPARABLE.map((s, i) => (
           <g key={s}>
             <line x1={x(i)} x2={x(i)} y1={36} y2={150} stroke="var(--line)" strokeWidth="1" />
-            <text x={x(i)} y={22} textAnchor="middle" fontSize="12" fill="var(--muted)" fontFamily="var(--font-sans)">
+            <text x={x(i)} y={22} textAnchor="middle" fontSize="12" fill="var(--text-3)" fontFamily="var(--font-sans)">
               {STAGE_LABEL[s]}
             </text>
           </g>
@@ -77,7 +77,7 @@ export function LaneTrace({
               </text>
               {lastObserved > 0 ? <line x1={x(0)} x2={x(lastObserved)} y1={l.y} y2={l.y} stroke={l.color} strokeWidth="2.5" strokeLinecap="round" opacity="0.8" /> : null}
               {lastObserved < COMPARABLE.length - 1 ? (
-                <line x1={x(Math.max(lastObserved, 0))} x2={x(COMPARABLE.length - 1)} y1={l.y} y2={l.y} stroke="var(--line)" strokeWidth="1.5" strokeDasharray="3 4" />
+                <line x1={x(Math.max(lastObserved, 0))} x2={x(COMPARABLE.length - 1)} y1={l.y} y2={l.y} stroke="var(--line-strong)" strokeWidth="1.5" strokeDasharray="3 4" />
               ) : null}
               {l.cells.map((c, i) => {
                 const isSel = selected?.side === l.side && selected.stage === c.stage;
@@ -108,7 +108,7 @@ export function LaneTrace({
         <span className="inline-flex items-center gap-1.5"><svg width="10" height="10" aria-hidden><circle cx="5" cy="5" r="4.5" fill="var(--ref)" /></svg>observed</span>
         <span className="inline-flex items-center gap-1.5"><svg width="12" height="12" aria-hidden><g stroke="var(--fail)" strokeWidth="2"><line x1="2" y1="2" x2="10" y2="10" /><line x1="10" y1="2" x2="2" y2="10" /></g></svg>failed</span>
         <span className="inline-flex items-center gap-1.5"><svg width="12" height="12" aria-hidden><circle cx="6" cy="6" r="4.5" fill="none" stroke="var(--warn)" strokeWidth="2" /></svg>request without reply</span>
-        <span className="inline-flex items-center gap-1.5"><svg width="12" height="12" aria-hidden><circle cx="6" cy="6" r="4.5" fill="none" stroke="var(--line)" strokeWidth="1.5" strokeDasharray="2 2" /></svg>not observed</span>
+        <span className="inline-flex items-center gap-1.5"><svg width="12" height="12" aria-hidden><circle cx="6" cy="6" r="4.5" fill="none" stroke="var(--line-strong)" strokeWidth="1.5" strokeDasharray="2 2" /></svg>not observed</span>
         {caption ? <span className="ml-auto">{caption}</span> : null}
       </figcaption>
     </figure>

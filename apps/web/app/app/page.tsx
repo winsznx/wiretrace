@@ -3,7 +3,7 @@
 import Link from "next/link";
 import useSWR from "swr";
 import { RunRow } from "@/components/run-row";
-import { Empty, ErrorNote, LinkButton, Loading, PageHeader, Panel, Status } from "@/components/ui/primitives";
+import { Empty, ErrorNote, LinkButton, Loading, PageHeader, Panel, Stat, Status } from "@/components/ui/primitives";
 import { fetcher } from "@/lib/api";
 import { OUTCOME_LABEL, outcomeTone, when } from "@/lib/format";
 import type { Investigation } from "@/lib/types";
@@ -38,6 +38,14 @@ export default function OverviewPage() {
         }
       />
       {error ? <ErrorNote error={error} title="Could not load workspace." retry={() => mutate()} /> : null}
+      {o ? (
+        <div className="mb-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          <Stat label="Investigations" value={Object.values(o.state_counts).reduce((a, b) => a + b, 0)} hint={`${o.active} running now`} />
+          <Stat label="Failures reproduced" value={(o.outcome_counts.failure_reproduced ?? 0) + (o.outcome_counts.repair_verified ?? 0)} hint="Kiro failed, reference passed" />
+          <Stat label="Repairs verified" value={o.outcome_counts.repair_verified ?? 0} hint="Both clients passed after the fix" />
+          <Stat label="Inconclusive" value={o.outcome_counts.inconclusive ?? 0} hint="Not enough evidence for a verdict" />
+        </div>
+      ) : null}
       <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_320px]">
         <Panel title="Recent investigations" actions={<Link href="/app/investigations" className="text-[13px] text-muted hover:text-text">All investigations</Link>}>
           {isLoading ? (

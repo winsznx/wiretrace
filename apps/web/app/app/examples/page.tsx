@@ -44,7 +44,7 @@ export default function ExamplesPage() {
         {data?.data.map((ex) => (
           <li key={ex.id} className="grid gap-4 p-5 md:grid-cols-[minmax(0,1fr)_260px]">
             <div className="min-w-0">
-              <h2 className="font-display text-lg font-semibold">
+              <h2 className="text-[17px] font-semibold tracking-tight">
                 {ex.title}
                 <span className="ml-2 rounded border border-warn/50 px-1.5 align-middle text-[11px] font-normal text-warn">{ex.label}</span>
               </h2>
@@ -59,7 +59,7 @@ export default function ExamplesPage() {
               ) : null}
               <details className="mt-3">
                 <summary className="cursor-pointer text-[13px] text-muted">Configuration and probe</summary>
-                <pre className="mt-2 overflow-x-auto rounded-md border border-line bg-field p-3 font-mono text-[12px]">{JSON.stringify({ mcpServers: ex.config, probe: ex.probe }, null, 2)}</pre>
+                <pre className="mt-2 overflow-x-auto rounded-md border border-line bg-surface-muted p-3 font-mono text-[12px]">{JSON.stringify({ mcpServers: ex.config, probe: ex.probe }, null, 2)}</pre>
               </details>
             </div>
             <div className="space-y-2 text-sm">

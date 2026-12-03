@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import useSWR from "swr";
 import { fetcher } from "./api";
-import { TERMINAL_STATES } from "./format";
+import { OUTCOME_LABEL, STATE_LABEL, TERMINAL_STATES, stagePlain } from "./format";
 import type { InvestigationDetail } from "./types";
 
 export type LiveEvent = { seq: number; type: string; message: string; at: string };
@@ -12,13 +12,13 @@ function describe(type: string, d: Record<string, unknown>): string {
   if (typeof d.message === "string") return d.message;
   switch (type) {
     case "run.state":
-      return `State: ${String(d.from ?? "")} to ${String(d.to ?? "")}${d.reason ? ` (${String(d.reason)})` : ""}`;
+      return `${STATE_LABEL[String(d.to)] ?? String(d.to ?? "")}${d.reason ? `: ${String(d.reason).replace(/_/g, " ")}` : ""}`;
     case "trial.started":
       return `Pair ${Number(d.pair) + 1}: running the ${d.side === "kiro" ? "Kiro" : "reference"} probe…`;
     case "trial.finished":
-      return `${d.side === "kiro" ? "Kiro" : "Reference"} trial ${String(d.code)}: ${String(d.reason ?? "")}`;
+      return `${d.side === "kiro" ? "Kiro" : "Reference client"} ${String(d.code) === "PASS" ? "passed" : String(d.code) === "FAIL" ? "failed" : "unresolved"}: ${String(d.reason ?? "")}`;
     case "divergence.detected":
-      return `Divergence observed at ${String(d.stage)}.`;
+      return `First difference found at ${stagePlain(String(d.stage))}.`;
     case "experiment.started":
       return `Experiment queued: ${String(d.label ?? "")}`;
     case "experiment.finished":
@@ -36,7 +36,7 @@ function describe(type: string, d: Record<string, unknown>): string {
     case "monitor.result":
       return `Regression check complete: ${String(d.regression)}.`;
     case "run.finished":
-      return `Finished: ${String(d.outcome ?? "")}`;
+      return `Finished: ${OUTCOME_LABEL[String(d.outcome)] ?? String(d.outcome ?? "")}`;
     case "run.error":
       return String(d.message ?? "Runner error");
     default:

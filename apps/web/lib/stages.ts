@@ -5,8 +5,8 @@ export type Comparable = (typeof COMPARABLE)[number];
 export type LaneStatus = "ok" | "error" | "incomplete" | "not_observed";
 
 export const STAGE_LABEL: Record<Comparable, string> = {
-  process_start: "Process",
-  transport_ready: "Transport",
+  process_start: "Start",
+  transport_ready: "Connect",
   handshake: "Handshake",
   list: "List tools",
   invoke: "Tool call",

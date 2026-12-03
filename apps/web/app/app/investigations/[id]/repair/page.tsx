@@ -22,7 +22,7 @@ async function sha256Hex(buf: ArrayBuffer): Promise<string> {
 
 function Diff({ text }: { text: string }) {
   return (
-    <pre className="overflow-x-auto rounded-md border border-line bg-field p-3 font-mono text-[12px] leading-relaxed">
+    <pre className="overflow-x-auto rounded-md border border-line bg-surface-muted p-3 font-mono text-[12px] leading-relaxed">
       {text.split("\n").map((line, i) => (
         <span key={i} className={`block ${line.startsWith("+") && !line.startsWith("+++") ? "text-pass" : line.startsWith("-") && !line.startsWith("---") ? "text-fail" : "text-muted"}`}>
           {line.startsWith("+") && !line.startsWith("+++") ? <span className="sr-only">added: </span> : null}

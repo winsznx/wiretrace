@@ -5,7 +5,7 @@ import { InvestigationFrame } from "@/components/investigation-frame";
 import { PairView, pairsOf } from "@/components/pair-view";
 import { Button, ErrorNote, KeyValue, Panel, Status } from "@/components/ui/primitives";
 import { apiSend, type ApiError } from "@/lib/api";
-import { ACTIVE_STATES, ms } from "@/lib/format";
+import { ACTIVE_STATES, STAGE_STATUS_PLAIN, ms, stagePlain } from "@/lib/format";
 import type { InvestigationDetail } from "@/lib/types";
 
 const STATE_LINE: Record<string, string> = {
@@ -92,13 +92,13 @@ export default function InvestigationPage({ params }: { params: Promise<{ id: st
                 <Panel title="Result">
                   <p className="max-w-[72ch]">{inv.summary}</p>
                   {inv.first_divergence ? (
-                    <p className="mt-2 text-sm text-muted">
-                      First divergence at <strong className="text-text">{inv.first_divergence.stage}</strong>: reference {inv.first_divergence.reference.status}, Kiro {inv.first_divergence.kiro.status}. This is the earliest stage where the traces differ, not necessarily the root cause.
+                    <p className="mt-2 text-sm text-text-2">
+                      The first difference was at <strong className="text-text">{stagePlain(inv.first_divergence.stage)}</strong>: the reference client {STAGE_STATUS_PLAIN[inv.first_divergence.reference.status] ?? inv.first_divergence.reference.status}, Kiro {STAGE_STATUS_PLAIN[inv.first_divergence.kiro.status] ?? inv.first_divergence.kiro.status}. Start looking there; it is not necessarily the cause.
                     </p>
                   ) : null}
                   {inv.failure_signature ? (
                     <details className="mt-3">
-                      <summary className="cursor-pointer text-[13px] text-muted">Failure signature</summary>
+                      <summary className="cursor-pointer text-[13px] text-muted">Technical details</summary>
                       <pre className="mt-2 overflow-x-auto font-mono text-[12px]">{JSON.stringify(inv.failure_signature, null, 2)}</pre>
                     </details>
                   ) : null}
@@ -111,7 +111,7 @@ export default function InvestigationPage({ params }: { params: Promise<{ id: st
                     pairs.length > 1 ? (
                       <label className="flex items-center gap-2 text-[13px] text-muted">
                         Pair
-                        <select className="rounded border border-line bg-field px-1.5 py-0.5 text-text" value={current?.key} onChange={(e) => setPairKey(e.target.value)}>
+                        <select className="rounded-lg border border-line-strong bg-surface px-2 py-1 text-text" value={current?.key} onChange={(e) => setPairKey(e.target.value)}>
                           {pairs.map((p) => (
                             <option key={p.key} value={p.key}>
                               {p.index + 1}
@@ -172,10 +172,10 @@ function InvestigatePrompt({ inv }: { inv: InvestigationDetail }) {
         The target failure is stable. Approve bounded experiments to isolate it. Wiretrace then removes optional configuration elements one group at a time and keeps only removals that still reproduce the exact failure signature.
       </p>
       <div className="mt-3 flex flex-wrap gap-2">
-        <a href={`/app/investigations/${inv.id}/experiments`} className="inline-flex h-9 items-center rounded-md bg-ref px-3.5 text-sm font-semibold text-field">
+        <a href={`/app/investigations/${inv.id}/experiments`} className="inline-flex h-10 items-center rounded-full bg-primary px-4 text-sm font-medium text-primary-fg">
           Investigate failure
         </a>
-        <a href={`/app/investigations/${inv.id}/repair`} className="inline-flex h-9 items-center rounded-md border border-line bg-panel-2 px-3.5 text-sm">
+        <a href={`/app/investigations/${inv.id}/repair`} className="inline-flex h-10 items-center rounded-full border border-line-strong bg-surface px-4 text-sm font-medium">
           Review proposed repairs ({inv.repairs.length})
         </a>
       </div>

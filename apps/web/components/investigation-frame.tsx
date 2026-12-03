@@ -95,9 +95,9 @@ export function InvestigationFrame({ id, children }: { id: string; children: (ct
         </p>
       ) : null}
       {actionError ? <div className="mb-4"><ErrorNote error={actionError} /></div> : null}
-      <nav aria-label="Investigation sections" className="mb-5 flex gap-1 border-b border-line">
+      <nav aria-label="Investigation sections" className="mb-6 inline-flex gap-1 rounded-full bg-surface-sunken p-1">
         {tabs.map((t) => (
-          <Link key={t.href} href={t.href} aria-current={path === t.href ? "page" : undefined} className={`-mb-px border-b-2 px-3 py-2 text-sm ${path === t.href ? "border-ref text-text" : "border-transparent text-muted hover:text-text"}`}>
+          <Link key={t.href} href={t.href} aria-current={path === t.href ? "page" : undefined} className={`rounded-full px-4 py-1.5 text-[13.5px] transition ${path === t.href ? "bg-surface font-medium text-text shadow-card" : "text-text-2 hover:text-text"}`}>
             {t.label}
           </Link>
         ))}

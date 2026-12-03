@@ -54,7 +54,7 @@ export default function ReportPage({ params }: { params: Promise<{ id: string }>
                 ["Local secrets needed", manifest?.required_secrets?.length ? manifest.required_secrets.join(", ") : "None"],
               ]}
             />
-            {manifest?.reproduction_command ? <pre className="mt-3 overflow-x-auto rounded-md bg-field p-2 font-mono text-[11.5px]">{manifest.reproduction_command}</pre> : null}
+            {manifest?.reproduction_command ? <pre className="mt-3 overflow-x-auto rounded-md bg-surface-muted p-2 font-mono text-[11.5px]">{manifest.reproduction_command}</pre> : null}
           </Panel>
           <Panel title="Files">
             <ul className="space-y-1 font-mono text-[12px]">
