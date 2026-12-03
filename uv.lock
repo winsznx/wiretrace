@@ -1527,7 +1527,7 @@ dependencies = [
 requires-dist = [
     { name = "alembic", specifier = ">=1.20" },
     { name = "fastapi", specifier = ">=0.165,<0.166" },
-    { name = "psycopg", extras = ["binary"], specifier = ">=3.3" },
+    { name = "psycopg", extras = ["binary"], specifier = ">=3.3.9" },
     { name = "pydantic-settings", specifier = ">=2.11" },
     { name = "redis", specifier = ">=8.2" },
     { name = "sqlalchemy", specifier = ">=2.1,<2.2" },
