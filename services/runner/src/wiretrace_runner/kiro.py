@@ -84,7 +84,8 @@ def kiro_status() -> KiroStatus:
     return KiroStatus(binary, version, authed, detail, {"whoami_exit": who.returncode})
 
 
-def agent_config(server: ServerConfig, wrapped_command: list[str], resolved_env: dict[str, str]) -> dict[str, Any]:
+def agent_config(server: ServerConfig, wrapped_command: list[str], resolved_env: dict[str, str],
+                 allow_skills: list[str] | None = None) -> dict[str, Any]:
     entry = server.to_kiro_entry()
     entry["command"] = wrapped_command[0]
     entry["args"] = wrapped_command[1:]
@@ -92,7 +93,7 @@ def agent_config(server: ServerConfig, wrapped_command: list[str], resolved_env:
         entry["env"] = resolved_env
     else:
         entry.pop("env", None)
-    return {
+    config: dict[str, Any] = {
         "name": AGENT_NAME,
         "description": "Wiretrace probe agent. Calls one approved read-only MCP tool.",
         "prompt": (
@@ -103,6 +104,12 @@ def agent_config(server: ServerConfig, wrapped_command: list[str], resolved_env:
         "mcpServers": {server.name: entry},
         "tools": [f"@{server.name}"],
     }
+    skills = [h for h in (allow_skills or []) if h.startswith(f"mcp/{server.name}::")]
+    if skills:
+        # Kiro asks before loading an MCP-served skill; headless runs deny the load unless a skill rule
+        # allows it. Only handles on this probe's own server, approved with the probe, are allowed.
+        config["permissions"] = {"rules": [{"capability": "skill", "match": skills, "effect": "allow"}]}
+    return config
 
 
 def build_argv(binary: str, server: ServerConfig, probe: ProbeSpec, model: str | None) -> list[str]:
@@ -196,7 +203,7 @@ async def run_kiro(
     agents_dir = ws.root / ".kiro" / "agents"
     agents_dir.mkdir(parents=True, exist_ok=True)
     wrapped = ws.observer_argv(server, cwd=None)
-    config = agent_config(server, wrapped, env)
+    config = agent_config(server, wrapped, env, probe.allow_skills)
     agent_path = agents_dir / f"{AGENT_NAME}.json"
     agent_path.write_text(json.dumps(config, indent=2), encoding="utf-8")
     os.chmod(agent_path, 0o600)
@@ -217,7 +224,8 @@ async def run_kiro(
     deadline = probe.timeout_ms / 1000
     started = time.monotonic()
     with stdout_path.open("w", encoding="utf-8") as out, stderr_path.open("w", encoding="utf-8") as err:
-        proc = subprocess.Popen(  # noqa: S603 - argv list, no shell
+        # Popen returns immediately; the loop below polls without blocking the event loop.
+        proc = subprocess.Popen(  # noqa: S603, ASYNC220 - argv list, no shell
             argv, cwd=ws.root, env=child_env, stdin=subprocess.DEVNULL, stdout=out, stderr=err,
             start_new_session=True,
         )

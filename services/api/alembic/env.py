@@ -5,7 +5,6 @@ from logging.config import fileConfig
 
 from alembic import context
 from sqlalchemy import create_engine, pool
-
 from wiretrace_api.models import Base
 
 config = context.config

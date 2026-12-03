@@ -116,9 +116,9 @@ def propose_repairs(server: ServerConfig, baseline: Baseline) -> list[RepairProp
             suggested = min(max(60_000, ref_ms * 3), 600_000)
             proposals.append(RepairProposal(
                 edits=[RepairEdit(op="set", field="timeout", value=suggested)],
-                rationale=(f"Kiro stopped waiting for the server at {sig.stage} while the configured connection timeout "
-                           f"is {server.timeout} ms. The reference client completed the same probe in {ref_ms} ms "
-                           f"with no connection timeout."),
+                rationale=(f"Kiro stopped waiting for the server at {sig.stage} while the configured connection "
+                           f"timeout is {server.timeout} ms. The reference client completed the same probe in "
+                           f"{ref_ms} ms with no connection timeout."),
                 evidence_for=[f"Kiro {sig.failure_class} at {sig.stage}", f"reference trial duration {ref_ms} ms"],
                 risks=["A longer timeout delays failure reporting for servers that never start."],
             ))

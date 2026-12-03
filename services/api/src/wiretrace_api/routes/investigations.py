@@ -20,7 +20,18 @@ from ..core import ACTIVE, TERMINAL, audit, cancel_jobs, emit, enqueue, lock, no
 from ..db import get_db, session_factory
 from ..errors import ApiError, conflict, envelope, forbidden, not_found
 from ..idempotency import idempotent
-from ..models import Approval, Experiment, Investigation, Probe, Repair, RunEvent, Server, ServerRevision, TraceEventRow, Trial
+from ..models import (
+    Approval,
+    Experiment,
+    Investigation,
+    Probe,
+    Repair,
+    RunEvent,
+    Server,
+    ServerRevision,
+    TraceEventRow,
+    Trial,
+)
 from ..schemas import (
     ApprovalBody,
     CreateInvestigationBody,

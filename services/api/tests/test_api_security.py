@@ -6,7 +6,6 @@ import json
 import uuid
 
 from fastapi.testclient import TestClient
-
 from wiretrace_api.auth import COOKIE, create_session
 from wiretrace_api.db import session_factory
 from wiretrace_api.models import Job, Workspace

@@ -13,7 +13,6 @@ os.environ["WIRETRACE_HOME"] = tempfile.mkdtemp(prefix="wiretrace-test-home-")
 
 from fastapi.testclient import TestClient  # noqa: E402
 from sqlalchemy import text  # noqa: E402
-
 from wiretrace_api.app import create_app  # noqa: E402
 from wiretrace_api.db import get_engine  # noqa: E402
 from wiretrace_api.ratelimit import reset  # noqa: E402

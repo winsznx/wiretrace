@@ -37,7 +37,7 @@ async def run_reference(
     errlog_path = ws.root / "reference-client-stderr.log"
     deadline_s = probe.timeout_ms / 1000
 
-    with Path(errlog_path).open("w", encoding="utf-8") as errlog:
+    with Path(errlog_path).open("w", encoding="utf-8") as errlog:  # noqa: ASYNC230 - local temp file
         try:
             with anyio.fail_after(deadline_s):
                 async with Client(

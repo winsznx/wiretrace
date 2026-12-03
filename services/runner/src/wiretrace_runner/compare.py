@@ -74,7 +74,8 @@ def _stage_views(events: list[TraceEvent]) -> dict[str, StageView]:
             status: StageStatus = "error"
         else:
             requests = sum(1 for e in observed if e.direction == "c2s" and e.method and e.jsonrpc_id is not None)
-            responses = sum(1 for e in observed if e.direction == "s2c" and e.method and e.summary.startswith("response"))
+            responses = sum(1 for e in observed
+                            if e.direction == "s2c" and e.method and e.summary.startswith("response"))
             if stage in ("handshake", "list", "invoke") and requests > responses and stage != "invoke":
                 status = "incomplete"
             else:
@@ -114,7 +115,8 @@ def compare(reference: Trial, kiro: Trial) -> Comparison:
             if missing_view.status == "not_observed" and first is None:
                 first = Divergence(
                     stage=stage, reference=a, kiro=b,
-                    explanation=f"{observed_side} reached {stage}; {missing_side} did not reach it in the observed trace",
+                    explanation=(f"{observed_side} reached {stage}; "
+                                 f"{missing_side} did not reach it in the observed trace"),
                 )
                 break
             continue

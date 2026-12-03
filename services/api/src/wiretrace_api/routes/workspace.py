@@ -154,7 +154,8 @@ def export_workspace(p: Principal = Depends(current_principal), db: Session = De
     payload = {
         "servers": [{"id": str(s.id), "name": s.name} for s in db.scalars(select(Server).where(
             Server.workspace_id == ws))],
-        "probes": [{"id": str(x.id), "spec": x.spec} for x in db.scalars(select(Probe).where(Probe.workspace_id == ws))],
+        "probes": [{"id": str(x.id), "spec": x.spec}
+                   for x in db.scalars(select(Probe).where(Probe.workspace_id == ws))],
         "investigations": [investigation_out(i) for i in db.scalars(select(Investigation).where(
             Investigation.workspace_id == ws))],
         "artifacts": [{"id": str(a.id), "sha256": a.sha256, "status": a.status} for a in db.scalars(

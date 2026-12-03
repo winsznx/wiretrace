@@ -60,7 +60,8 @@ async def run_trial(side: Side, server: ServerConfig, probe: ProbeSpec, ctx: Tri
         else:
             if not ctx.kiro_binary:
                 result = TrialResult(trial_id=ws.trial_id, side=side, code=TrialCode.UNRESOLVED,
-                                     reason="Kiro CLI is not available on this runner", failure_class="kiro_unavailable",
+                                     reason="Kiro CLI is not available on this runner",
+                                     failure_class="kiro_unavailable",
                                      completeness="partial", versions=versions)
                 return _finish(ws, server, probe, result, builder, details, report, started_at)
             if ctx.kiro_version:
@@ -71,6 +72,7 @@ async def run_trial(side: Side, server: ServerConfig, probe: ProbeSpec, ctx: Tri
                 facts.notes.append(f"Kiro reported {details['credits']} credits for this run")
 
         observer = observer_events(ws.read_observer_log(), builder)
+        _note_skills(facts, observer, details)
         if side == "reference":
             builder.add(source="reference_sdk", stage="close", status="info",
                         summary=_reference_summary(facts, details))
@@ -80,6 +82,25 @@ async def run_trial(side: Side, server: ServerConfig, probe: ProbeSpec, ctx: Tri
     finally:
         if not ctx.keep_workspace:
             ws.cleanup()
+
+
+def _note_skills(facts: SideFacts, observer: dict[str, Any], details: dict[str, Any]) -> None:
+    """Record server-supplied skill activity as explicit observations (SEP-2640 methods on the wire)."""
+    methods = observer.get("methods_c2s", [])
+    if "skills/list" in methods:
+        facts.notes.append("client requested skills/list")
+    if "skills/get" in methods:
+        facts.notes.append("client requested skills/get")
+    for use in details.get("tool_uses", []):
+        name = str(use.get("name") or "")
+        if name.startswith("Loaded skill:"):
+            facts.notes.append(f"Kiro loaded skill {name.split(':', 1)[1].strip()}")
+        elif name.startswith("Load skill:") and use.get("status") == "failed":
+            facts.notes.append(f"Kiro skill load not permitted: {name.split(':', 1)[1].strip()}")
+    if any(u.get("status") == "failed" and str(u.get("name")) == "Disclose Context" for u in details.get(
+            "tool_uses", [])) and not any(str(u.get("name") or "").startswith("Loaded skill:")
+                                         for u in details.get("tool_uses", [])):
+        facts.notes.append("Kiro attempted to load a server skill and the load was not permitted")
 
 
 def _reference_summary(facts: SideFacts, details: dict[str, Any]) -> str:

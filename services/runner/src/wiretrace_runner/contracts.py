@@ -12,6 +12,7 @@ from .canonical import content_hash
 
 SERVER_NAME = re.compile(r"^[A-Za-z0-9][A-Za-z0-9_.-]{0,63}$")
 SECRET_REF = re.compile(r"^\$\{secret:([A-Za-z_][A-Za-z0-9_]{0,127})\}$")
+SKILL_HANDLE = re.compile(r"^mcp/[A-Za-z0-9][A-Za-z0-9_.-]{0,63}::(\*|[A-Za-z0-9][A-Za-z0-9_.-]{0,127})$")
 
 Side = Literal["reference", "kiro"]
 ProtocolMode = Literal["auto", "legacy", "2026-07-28"]
@@ -31,7 +32,7 @@ STAGES: tuple[str, ...] = (
 
 
 class TrialCode(StrEnum):
-    PASS = "PASS"
+    PASS = "PASS"  # noqa: S105 - a verdict, not a credential
     FAIL = "FAIL"
     UNRESOLVED = "UNRESOLVED"
     CANCELLED = "CANCELLED"
@@ -39,7 +40,7 @@ class TrialCode(StrEnum):
 
 class OracleOutcome(StrEnum):
     TARGET_FAIL = "TARGET_FAIL"
-    PASS = "PASS"
+    PASS = "PASS"  # noqa: S105 - a verdict, not a credential
     OTHER_FAIL = "OTHER_FAIL"
     UNRESOLVED = "UNRESOLVED"
 
@@ -147,11 +148,25 @@ class ProbeSpec(BaseModel):
     protocol_mode: ProtocolMode = "auto"
     timeout_ms: int = Field(default=120_000, ge=1_000, le=300_000)
     allowed_effects: Literal["read_only"] = "read_only"
+    allow_skills: list[str] = Field(
+        default_factory=list, max_length=10,
+        description="Kiro skill handles the operator approves loading, e.g. mcp/<server>::<name> or mcp/<server>::*",
+    )
+
+    @field_validator("allow_skills")
+    @classmethod
+    def _skill_handles(cls, value: list[str]) -> list[str]:
+        for handle in value:
+            if not SKILL_HANDLE.match(handle):
+                raise ValueError(f"skill handle must look like mcp/<server>::<name>; got {handle!r}")
+        return value
 
     def fingerprint(self) -> str:
-        return content_hash(
-            {"kind": self.kind, "tool": self.tool, "arguments": self.arguments, "expected": self.expected.model_dump()}
-        )
+        data: dict[str, Any] = {"kind": self.kind, "tool": self.tool, "arguments": self.arguments,
+                                "expected": self.expected.model_dump()}
+        if self.allow_skills:
+            data["allow_skills"] = sorted(self.allow_skills)
+        return content_hash(data)
 
 
 class TraceEvent(BaseModel):
