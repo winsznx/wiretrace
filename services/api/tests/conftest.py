@@ -22,20 +22,23 @@ from wiretrace_api.ratelimit import reset  # noqa: E402
 
 
 def _prepare_test_database() -> bool:
+    """Recreate the test database and build it with the real migrations, from empty."""
+    from pathlib import Path
+
+    from alembic import command
+    from alembic.config import Config
     from sqlalchemy import create_engine
-    from wiretrace_api.models import Base
 
     admin_url, name = _TEST_URL.rsplit("/", 1)
     try:
         admin = create_engine(admin_url + "/postgres", isolation_level="AUTOCOMMIT")
         with admin.connect() as conn:
-            exists = conn.execute(text("select 1 from pg_database where datname = :n"), {"n": name}).scalar()
-            if not exists:
-                conn.execute(text(f'create database "{name}"'))
+            conn.execute(text(f'drop database if exists "{name}" with (force)'))
+            conn.execute(text(f'create database "{name}"'))
         admin.dispose()
-        Base.metadata.create_all(get_engine())
+        command.upgrade(Config(str(Path(__file__).resolve().parents[1] / "alembic.ini")), "head")
         with get_engine().connect() as conn:
-            conn.execute(text("select 1 from workspaces limit 1"))
+            conn.execute(text("select published_at from investigations limit 1"))
         return True
     except Exception:  # noqa: BLE001 - any failure means the suite cannot run here
         return False

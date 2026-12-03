@@ -21,9 +21,10 @@ export function pairsOf(trials: TrialRow[], phase?: string) {
   return [...map.values()];
 }
 
-export function PairView({ investigationId, reference, kiro, showEvents = true }: { investigationId: string; reference?: TrialRow; kiro?: TrialRow; showEvents?: boolean }) {
-  const refTrace = useSWR(reference ? `/investigations/${investigationId}/traces?trial_id=${reference.id}` : null, fetcher<TraceEvent[]>);
-  const kiroTrace = useSWR(kiro ? `/investigations/${investigationId}/traces?trial_id=${kiro.id}` : null, fetcher<TraceEvent[]>);
+export function PairView({ investigationId, reference, kiro, showEvents = true, shared = false }: { investigationId: string; reference?: TrialRow; kiro?: TrialRow; showEvents?: boolean; shared?: boolean }) {
+  const base = shared ? `/public/runs/${investigationId}/traces` : `/investigations/${investigationId}/traces`;
+  const refTrace = useSWR(reference ? `${base}?trial_id=${reference.id}` : null, fetcher<TraceEvent[]>);
+  const kiroTrace = useSWR(kiro ? `${base}?trial_id=${kiro.id}` : null, fetcher<TraceEvent[]>);
   const [selected, setSelected] = useState<{ side: "reference" | "kiro"; stage: Comparable } | null>(null);
   const refLane = useMemo(() => lane(refTrace.data?.data ?? []), [refTrace.data]);
   const kiroLane = useMemo(() => lane(kiroTrace.data?.data ?? []), [kiroTrace.data]);

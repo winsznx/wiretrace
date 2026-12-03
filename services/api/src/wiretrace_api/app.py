@@ -18,6 +18,7 @@ from .routes import (
     examples,
     investigations,
     monitors,
+    public,
     repairs,
     runner_internal,
     runners,
@@ -63,7 +64,7 @@ def create_app() -> FastAPI:
     app.add_exception_handler(Exception, unhandled_handler)
 
     for module in (system, sessions, runners, servers, examples, investigations, repairs, artifacts, monitors,
-                   workspace, crew, runner_internal):
+                   workspace, crew, runner_internal, public):
         app.include_router(module.router, prefix="/api/v1")
     app.include_router(system.router)
     return app

@@ -146,6 +146,7 @@ def investigation_out(i: m.Investigation, server_name: str | None = None) -> dic
         "execution_plan": i.execution_plan, "first_divergence": i.first_divergence,
         "failure_signature": i.failure_signature, "baseline_stable": i.baseline_stable, "summary": i.summary,
         "reduction": i.reduction, "reduced_config": i.reduced_config, "crew_session_id": i.crew_session_id,
+        "published_at": iso(i.published_at),
         "created_at": iso(i.created_at), "started_at": iso(i.started_at), "finished_at": iso(i.finished_at),
     }
 

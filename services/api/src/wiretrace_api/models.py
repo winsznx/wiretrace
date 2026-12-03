@@ -177,6 +177,7 @@ class Investigation(Base):
     reduction: Mapped[dict[str, Any] | None] = mapped_column(JSONB)
     reduced_config: Mapped[dict[str, Any] | None] = mapped_column(JSONB)
     crew_session_id: Mapped[str | None] = mapped_column(String(200))
+    published_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     created_at: Mapped[datetime] = created()
     started_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     finished_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))

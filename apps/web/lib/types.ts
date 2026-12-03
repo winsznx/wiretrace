@@ -54,6 +54,7 @@ export type Investigation = {
   reduction: Reduction | null;
   reduced_config: ServerConfig | null;
   crew_session_id: string | null;
+  published_at?: string | null;
   created_at: string;
   started_at: string | null;
   finished_at: string | null;

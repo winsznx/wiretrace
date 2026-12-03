@@ -17,6 +17,7 @@ export function InvestigationFrame({ id, children }: { id: string; children: (ct
   const [confirmCancel, setConfirmCancel] = useState(false);
   const [busy, setBusy] = useState<string | null>(null);
   const [actionError, setActionError] = useState<ApiError | null>(null);
+  const [shared, setShared] = useState(false);
   const { inv, error, isLoading, mutate } = ctx;
 
   if (error) return <ErrorNote error={error} retry={() => mutate()} />;
@@ -72,6 +73,18 @@ export function InvestigationFrame({ id, children }: { id: string; children: (ct
                 })}
               >
                 Retry as new run
+              </Button>
+            ) : null}
+            {["completed", "cancelled", "failed", "interrupted", "baseline_complete", "awaiting_repair_approval"].includes(inv.state) ? (
+              <Button
+                busy={busy === "share"}
+                onClick={() => act("share", async () => {
+                  await apiSend("POST", `/investigations/${inv.id}/publish`);
+                  await navigator.clipboard.writeText(`${window.location.origin}/runs/${inv.id}`);
+                  setShared(true);
+                })}
+              >
+                {shared || inv.published_at ? "Share link copied" : "Share run"}
               </Button>
             ) : null}
             {canExport ? (

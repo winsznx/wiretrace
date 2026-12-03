@@ -137,3 +137,23 @@ def test_problem_details_on_validation(local) -> None:  # type: ignore[no-untype
     assert res.status_code == 422
     body = res.json()
     assert body["code"] == "validation_failed" and body["field_errors"]
+
+
+def test_shared_runs_are_opt_in(client: TestClient, local) -> None:  # type: ignore[no-untyped-def]
+    inv = make_investigation(local)
+    anon = TestClient(client.app, base_url="http://127.0.0.1:8000")
+    assert anon.get(f"/api/v1/public/runs/{inv['id']}").status_code == 404
+    early = local.post(f"/investigations/{inv['id']}/publish")
+    assert early.status_code == 409, "an unfinished run cannot be shared"
+    local.post(f"/investigations/{inv['id']}/approvals", {
+        "type": "baseline", "scope_hash": inv["scope_hash"], "expected_version": inv["version"],
+        "decision": "rejected"})
+    assert local.post(f"/investigations/{inv['id']}/publish").status_code == 200
+    shared = anon.get(f"/api/v1/public/runs/{inv['id']}")
+    assert shared.status_code == 200
+    body = shared.json()["data"]
+    assert body["config"] is None, "local runs never expose their configuration"
+    assert "canary-secret-value-123" not in shared.text
+    assert local.client.delete(f"/api/v1/investigations/{inv['id']}/publish",
+                               headers={"x-csrf-token": local.csrf}).status_code == 200
+    assert anon.get(f"/api/v1/public/runs/{inv['id']}").status_code == 404
