@@ -10,7 +10,7 @@
 
 When an MCP server works in one client and fails in Kiro, both observations are true and neither tells you why. Wiretrace records every JSON-RPC message from both clients against fresh copies of the server, lines the two recordings up step by step, and reports the first step where they disagree. With your approval it then removes optional settings until only the ones that cause the failure remain, tests a proposed fix in repeated fresh runs, and packages the evidence as a bug report with a script and a regression test.
 
-**Live app:** https://wiretrace-gray.vercel.app · **Shared run:** https://wiretrace-gray.vercel.app/runs/6aee11b1-10e6-45f2-a821-8de85d2b878a · **Kiro Crew app:** https://github.com/winsznx/wiretrace-crew
+**Demo video:** https://youtu.be/z1TsiBk6GZw · **Live app:** https://wiretrace-gray.vercel.app · **Shared run:** https://wiretrace-gray.vercel.app/runs/6aee11b1-10e6-45f2-a821-8de85d2b878a · **Kiro Crew app:** https://github.com/winsznx/wiretrace-crew
 
 ## What it is
 
