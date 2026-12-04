@@ -38,6 +38,8 @@ Crew starts Conductor work from a chat. The app opens that chat with `useChatLau
 
 A Bot or the app's cron calls `run_saved_probe` with a monitor ID, the monitor's scope hash and a schedule instance. Wiretrace drops a repeated schedule instance and refuses a scope hash that no longer matches. Checks run only while the Crew gateway runs, and a missed schedule shows as not run, never as a pass.
 
+Crew asks for approval before an agent uses a tool, and a scheduled job has nobody there to answer. To let checks run unattended, set the job to approve its tools: `kirocrew cron update <job id> --approval-mode auto`. The monitor agent can only use this app's tools, and Wiretrace still runs only the probe you approved. You can also repeat any saved check yourself from **Monitors**.
+
 ## The backend
 
 The app backend is a standard-library HTTP server bound to loopback. Every request except `/health` must carry the gateway's `X-KiroCrew-Proxy-V2` signature with a single-use nonce, so other local processes cannot call it directly.

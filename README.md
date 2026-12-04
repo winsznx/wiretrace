@@ -66,13 +66,13 @@ flowchart LR
 | Repair | Structured edits, separate approvals to test and to apply, atomic local apply with backup and conditional rollback |
 | Skills | Observes the MCP skills extension (`io.modelcontextprotocol/skills`): discovery, denied loading and approved loading |
 | Kiro Crew | Conductor workers propose experiments and repairs through scoped tools; only the operator approves |
-| Monitors | Saved probes repeated by a Crew Bot or cron; a changed setup blocks the monitor instead of re-approving it |
+| Monitors | Saved probes repeated from Wiretrace or on a Kiro Crew schedule, and compared with their baseline; a changed setup blocks the monitor instead of re-approving it |
 | Sharing | Read-only public pages for finished runs, opt in per run |
 | Safety | Scope-hash approvals, CSRF and origin checks, workspace isolation, hosted mode runs curated scenarios that the worker checks against its own copy of the catalog |
 
 ## Verified results
 
-Measured on Dec 2 and 3, 2026 with Kiro CLI 3.8.1 and MCP Python SDK 2.3.0, on macOS arm64 (local runner) and Linux x86_64 (hosted worker). Hosted rows link to the public run with both clients' recorded messages. Local rows name the run and how it was produced.
+Measured from Dec 2 to 4, 2026 with Kiro CLI 3.8.1 and MCP Python SDK 2.3.0, on macOS arm64 (local runner) and Linux x86_64 (hosted worker). Hosted rows link to the public run with both clients' recorded messages. Local rows name the run and how it was produced.
 
 | Scenario | Result | Evidence |
 |---|---|---|
@@ -81,6 +81,8 @@ Measured on Dec 2 and 3, 2026 with Kiro CLI 3.8.1 and MCP Python SDK 2.3.0, on m
 | Same, reduced | 4 of 5 optional settings removed; only `timeout` was needed. Status `1_minimal_for_declared_atoms`, 4 oracle tests, confirmed fresh | run 22a5a973 (local, macOS); repeat with `uv run python scripts/smoke.py --spawn-runner --scenario startup-timeout --full` |
 | Same, repaired | `timeout 3000 → 60000` verified: original failure reproduced 2/2, both clients passed 2/2 | [shared run 7ddfc2b0](https://wiretrace-gray.vercel.app/runs/7ddfc2b0-65b7-47f1-996f-f4e8ff0322d2) (hosted, Linux) |
 | Crew worker hypotheses `timeout = 15000` and `timeout = 10000` | Wiretrace ran both and contradicted both: the failure reproduced 2/2 each. At 15000, Kiro waited about 7.5 s on `server/discover`, restarted the server, waited about 7.5 s on `initialize`, and gave up | run eb1f05af (local, macOS), proposed by `environment_investigator` and `reduction_investigator` in a Conductor session |
+| Full loop in one public run | Failure reproduced 2/2, fix approved and verified 2/2, reproduction package exported. This is the run in the demo video | [shared run b5980629](https://wiretrace-gray.vercel.app/runs/b5980629-3822-4599-9fee-60804fc06c7e) (hosted, Linux) |
+| Saved check repeated | Both clients ran again and the result matched the baseline: `unchanged`. A check whose approved setup had changed refused to run | run f7472e10 (local, macOS), started from **Monitors** |
 | Tool error on both sides | Both clients called the tool and both saw the same error result, so Wiretrace reports a shared server failure, 2 of 2 | [shared run c77baaa1](https://wiretrace-gray.vercel.app/runs/c77baaa1-1b3d-47a1-9cca-8c15155c6f94) (hosted, Linux) |
 | Server-supplied skill, not approved | Kiro sent `skills/list`; its load attempt was not permitted and it never read `SKILL.md`; the probe passed 2/2 | [shared run e6bc6994](https://wiretrace-gray.vercel.app/runs/e6bc6994-03b3-4b32-8c75-aff4bafb8431) (hosted, Linux) |
 | Server-supplied skill, approved for `mcp/skills::*` | Kiro sent `skills/list`, read `SKILL.md` with `resources/read`, loaded `mcp/skills::wiretrace-probe-check`, then called the tool, 2/2 | [shared run fc4da425](https://wiretrace-gray.vercel.app/runs/fc4da425-e630-48b8-85f1-125d5f135d38) (hosted, Linux) |

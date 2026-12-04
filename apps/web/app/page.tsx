@@ -131,7 +131,7 @@ export default function Landing() {
               <article className="flex flex-col rounded-[var(--radius-card)] border border-line bg-surface p-6 shadow-card">
                 <span aria-hidden className="grid h-10 w-10 place-items-center rounded-xl bg-ref-soft text-ref"><Bot size={19} /></span>
                 <h3 className="mt-5 text-[18px] font-semibold tracking-[-0.015em]">A Bot keeps checking.</h3>
-                <p className="mt-1.5 text-[14px] leading-relaxed text-text-2">Save a probe you approved and a Crew Bot repeats it on a schedule, so you hear when a new Kiro or server version changes the result.</p>
+                <p className="mt-1.5 text-[14px] leading-relaxed text-text-2">Save a probe you approved and repeat it any time, or let a Crew Bot run it on a schedule you approve. You see when a new Kiro or server version changes the result.</p>
                 <div className="mt-6 space-y-2 rounded-2xl bg-surface-muted p-3.5 text-[13px]">
                   <p className="flex items-center gap-2"><CalendarClock size={15} className="text-text-2" aria-hidden /> Runs on your own Crew gateway</p>
                   <p className="flex items-center gap-2"><Check size={15} className="text-pass" aria-hidden /> Refuses to run if the saved setup changed</p>
