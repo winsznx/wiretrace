@@ -50,4 +50,11 @@ describe("lane alignment", () => {
       { numRuns: 300, seed: 13 },
     );
   });
+
+  test("a handshake that recovers after a rejected fallback is ok", () => {
+    const reply = (stage: string, status: string) => ({ stage, status, direction: "s2c", source: "stdio_observer", method: "x", jsonrpc_id: "1", summary: "response to x" });
+    const handshake = (raw: unknown[]) => lane(toEvents(raw)).find((c) => c.stage === "handshake")!.status;
+    expect(handshake([reply("legacy_initialize", "error"), reply("discovery", "ok")])).toBe("ok");
+    expect(handshake([reply("discovery", "ok"), reply("legacy_initialize", "error")])).toBe("error");
+  });
 });

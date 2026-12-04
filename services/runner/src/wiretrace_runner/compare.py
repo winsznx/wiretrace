@@ -56,6 +56,14 @@ class Comparison(BaseModel):
     explanatory: list[str]
 
 
+def _recovered(stage: str, events: list[TraceEvent]) -> bool:
+    """A client may try both protocol eras. An accepted reply after the last rejected one is a completed handshake."""
+    if stage != "handshake":
+        return False
+    last_error = max(i for i, e in enumerate(events) if e.status == "error")
+    return any(e.direction == "s2c" and e.status == "ok" for e in events[last_error + 1:])
+
+
 def _stage_views(events: list[TraceEvent]) -> dict[str, StageView]:
     grouped: dict[str, list[TraceEvent]] = {s: [] for s in COMPARABLE_STAGES}
     for event in events:
@@ -70,7 +78,7 @@ def _stage_views(events: list[TraceEvent]) -> dict[str, StageView]:
         if not observed:
             views[stage] = StageView(stage=stage, status="not_observed", event_seqs=[], summary="Not observed")
             continue
-        if any(e.status == "error" for e in observed):
+        if any(e.status == "error" for e in observed) and not _recovered(stage, observed):
             status: StageStatus = "error"
         else:
             requests = sum(1 for e in observed if e.direction == "c2s" and e.method and e.jsonrpc_id is not None)

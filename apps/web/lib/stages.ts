@@ -21,6 +21,13 @@ export function comparableStage(stage: string): Comparable | null {
 
 export type LaneCell = { stage: Comparable; status: LaneStatus; events: TraceEvent[] };
 
+/** A client may try both protocol eras. The handshake succeeded if an accepted reply follows the last rejected one. */
+function recovered(stage: Comparable, items: TraceEvent[]): boolean {
+  if (stage !== "handshake") return false;
+  const lastError = items.findLastIndex((e) => e.status === "error");
+  return items.slice(lastError + 1).some((e) => e.direction === "s2c" && e.status === "ok");
+}
+
 /** Mirrors wiretrace_runner.compare: align by comparable stage, never by time or JSON-RPC id. */
 export function lane(events: TraceEvent[]): LaneCell[] {
   const grouped = new Map<Comparable, TraceEvent[]>(COMPARABLE.map((s) => [s, []]));
@@ -32,7 +39,7 @@ export function lane(events: TraceEvent[]): LaneCell[] {
   const cells = COMPARABLE.map((stage): LaneCell => {
     const items = grouped.get(stage)!;
     if (!items.length) return { stage, status: "not_observed", events: [] };
-    if (items.some((e) => e.status === "error")) return { stage, status: "error", events: items };
+    if (items.some((e) => e.status === "error") && !recovered(stage, items)) return { stage, status: "error", events: items };
     const requests = items.filter((e) => e.direction === "c2s" && e.method && e.jsonrpc_id != null).length;
     const responses = items.filter((e) => e.direction === "s2c" && e.method && e.summary.startsWith("response")).length;
     const incomplete = (stage === "handshake" || stage === "list") && requests > responses;
