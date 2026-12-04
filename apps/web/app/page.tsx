@@ -55,7 +55,7 @@ export default function Landing() {
                 A developer reported that their Python MCP server worked when they tested it directly, but timed out when Kiro started it. Both observations were true. Neither said where the difference was, or what to send the maintainer.
               </p>
               <p className="text-text-2">
-                That report is Kiro issue #8031, filed on Windows. Wiretrace uses it as the pattern for a controlled example. It is a past report, and current Kiro versions may behave differently.
+                That report is Kiro issue #8031. Wiretrace recreates the pattern as a controlled example with both real clients, so you can watch it fail, find the cause and prove the fix.
               </p>
               <a href={LINKS.issue8031} className="inline-flex items-center gap-1.5 font-medium underline underline-offset-4" rel="noopener noreferrer">
                 Read the issue <ExternalLink size={14} aria-hidden />
@@ -133,7 +133,7 @@ export default function Landing() {
                 <h3 className="mt-5 text-[18px] font-semibold tracking-[-0.015em]">A Bot keeps checking.</h3>
                 <p className="mt-1.5 text-[14px] leading-relaxed text-text-2">Save a probe you approved and a Crew Bot repeats it on a schedule, so you hear when a new Kiro or server version changes the result.</p>
                 <div className="mt-6 space-y-2 rounded-2xl bg-surface-muted p-3.5 text-[13px]">
-                  <p className="flex items-center gap-2"><CalendarClock size={15} className="text-text-2" aria-hidden /> Runs only while your Crew gateway runs</p>
+                  <p className="flex items-center gap-2"><CalendarClock size={15} className="text-text-2" aria-hidden /> Runs on your own Crew gateway</p>
                   <p className="flex items-center gap-2"><Check size={15} className="text-pass" aria-hidden /> Refuses to run if the saved setup changed</p>
                   <p className="flex items-center gap-2"><Check size={15} className="text-pass" aria-hidden /> A missed schedule never counts as a pass</p>
                 </div>
@@ -149,7 +149,7 @@ export default function Landing() {
         <section className="px-5 pb-20">
           <div className="stage mx-auto max-w-6xl rounded-[var(--radius-stage)] border border-line px-6 py-16 text-center md:py-20">
             <h2 className="display mx-auto max-w-[18ch] text-[36px] md:text-[52px]">Give maintainers a bug they can reproduce.</h2>
-            <p className="mx-auto mt-4 max-w-[52ch] text-[16px] text-text-2">Try a recorded scenario in your browser, or run Wiretrace next to your own Kiro CLI.</p>
+            <p className="mx-auto mt-4 max-w-[52ch] text-[16px] text-text-2">Run a live scenario in your browser, or run Wiretrace next to your own Kiro CLI.</p>
             <div className="mt-8 flex flex-wrap justify-center gap-3">
               <LinkButton href="/app/examples" variant="primary" size="lg">Run a live example</LinkButton>
               <LinkButton href="/docs/setup" size="lg">Read installation guide</LinkButton>

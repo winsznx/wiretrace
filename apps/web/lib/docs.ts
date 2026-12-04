@@ -7,7 +7,7 @@ export const DOCS = [
   { slug: "security", title: "Security" },
   { slug: "crew", title: "Kiro Crew app" },
   { slug: "verification", title: "Verification and evidence" },
-  { slug: "limitations", title: "Known limitations" },
+  { slug: "compatibility", title: "Compatibility" },
 ] as const;
 
 const DOCS_DIR = process.env.WIRETRACE_DOCS_DIR ?? path.join(process.cwd(), "..", "..", "docs");

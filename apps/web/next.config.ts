@@ -23,6 +23,9 @@ const config: NextConfig = {
       { source: "/healthz", destination: `${api}/healthz` },
     ];
   },
+  async redirects() {
+    return [{ source: "/docs/limitations", destination: "/docs/compatibility", permanent: true }];
+  },
   async headers() {
     return [
       {

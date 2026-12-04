@@ -1,4 +1,5 @@
 import { Check, Clock3, X } from "lucide-react";
+import Link from "next/link";
 import { RECORDED } from "@/lib/recorded";
 
 const STAGES = ["Start", "Connect", "Handshake", "List tools", "Call tool"];
@@ -98,8 +99,11 @@ export function HeroStage() {
           </div>
         </div>
         <p className="mt-5 flex items-center justify-center gap-1.5 text-center text-[12px] text-text-2">
-          <Clock3 size={13} aria-hidden /> Recorded on {r.kiro}: comparison from run {r.runId.slice(0, 8)} ({r.date}), fix from run{" "}
-          {RECORDED.local.runId.slice(0, 8)}. Controlled test scenario.
+          <Clock3 size={13} aria-hidden />
+          <span>
+            Controlled test scenario, recorded on {r.kiro}, {r.date}.{" "}
+            <Link href={`/runs/${r.runId}`} className="font-medium text-text underline underline-offset-4">Open the full run</Link>
+          </span>
         </p>
       </div>
     </div>

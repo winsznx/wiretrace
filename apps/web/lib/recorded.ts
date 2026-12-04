@@ -4,13 +4,13 @@
  */
 export const RECORDED = {
   hosted: {
-    runId: "b3ad06af-9a38-47aa-b392-57ec31f918c8",
+    runId: "7ddfc2b0-65b7-47f1-996f-f4e8ff0322d2",
     date: "Dec 3, 2026",
     kiro: "Kiro CLI 3.8.1",
     platform: "Linux x86_64, hosted worker",
     scenario: "Slow startup and a short connection timeout",
-    referenceMs: 12138,
-    kiroMs: 9707,
+    referenceMs: 10687,
+    kiroMs: 7405,
     pairs: "2 of 2",
   },
   local: {

@@ -26,7 +26,7 @@ export function SiteHeader() {
 
 const FOOTER = [
   { title: "Product", links: [["Live examples", "/app/examples"], ["Workbench", "/app"], ["Documentation", "/docs"]] },
-  { title: "Run it yourself", links: [["Installation guide", "/docs/setup"], ["Security", "/docs/security"], ["Known limitations", "/docs/limitations"]] },
+  { title: "Run it yourself", links: [["Installation guide", "/docs/setup"], ["Security", "/docs/security"], ["Compatibility", "/docs/compatibility"]] },
   { title: "Source", links: [["Wiretrace on GitHub", LINKS.repo], ["Kiro Crew app", LINKS.crewRepo], ["MIT license", LINKS.license]] },
 ] as const;
 
