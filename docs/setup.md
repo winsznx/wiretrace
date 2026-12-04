@@ -62,4 +62,4 @@ Credential values in an imported configuration are moved to `~/.wiretrace/secret
 
 - **Runner not connected.** Start `uv run wiretrace runner` and check that the API URL matches.
 - **Kiro is not authenticated.** Run `kiro-cli login` on the runner host and restart the runner.
-- **Port 5432 in use.** Set `POSTGRES_PORT` in `.env` and update `DATABASE_URL` to match.
+- **Port 5442 in use.** Set `POSTGRES_PORT` in `.env` and update `DATABASE_URL` to match.

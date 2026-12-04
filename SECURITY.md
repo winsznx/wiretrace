@@ -18,4 +18,4 @@ Wiretrace runs MCP servers and the Kiro CLI on the operator's machine. Issues th
 - the hosted worker executing anything not derived from the curated catalog
 - path traversal, symlink escape or unsafe writes in repair apply and rollback
 
-See docs/security.md for the boundaries Wiretrace enforces and docs/limitations.md for known limits.
+See [docs/security.md](docs/security.md) for the boundaries Wiretrace enforces.

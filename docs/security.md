@@ -12,9 +12,9 @@ Wiretrace executes MCP servers and a coding agent on your behalf, so its boundar
 
 ## Data
 
-- Redaction happens at capture, before anything is stored: sensitive keys, known secret values and their encodings, URL credentials and common token formats. Generic secret detection is never complete, so exports are scanned again and blocked on any hit.
+- Redaction happens at capture, before anything is stored: sensitive keys, known secret values and their encodings, URL credentials and common token formats. Exports are scanned again, and any hit blocks the export.
 - Secret values stay in the local store on the runner host. The database stores references only.
-- Guest workspaces on the hosted app are isolated and deleted after 24 hours.
+- Guest workspaces on the hosted app are isolated and expire after 24 hours. A run you choose to share stays at its public link.
 
 ## Agents
 
