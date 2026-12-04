@@ -80,27 +80,6 @@ class TrialWorkspace:
         argv += ["--", server.command, *server.args]
         return argv
 
-    def write_kiro_config(self, server: ServerConfig, resolved_env: dict[str, str]) -> Path:
-        """Write `.kiro/settings/mcp.json` containing only the approved server, wrapped by the observer.
-
-        Kiro's documented mcp.json has no `cwd` field, so the observer is not told a cwd here:
-        the server starts wherever Kiro launches it. The difference is recorded, not hidden.
-        """
-        entry = server.to_kiro_entry()
-        argv = self.observer_argv(server, cwd=None)
-        entry["command"] = argv[0]
-        entry["args"] = argv[1:]
-        if resolved_env:
-            entry["env"] = resolved_env
-        else:
-            entry.pop("env", None)
-        settings = self.root / ".kiro" / "settings"
-        settings.mkdir(parents=True, exist_ok=True)
-        path = settings / "mcp.json"
-        path.write_text(json.dumps({"mcpServers": {server.name: entry}}, indent=2), encoding="utf-8")
-        os.chmod(path, 0o600)
-        return path
-
     def read_observer_log(self) -> list[dict[str, object]]:
         if not self.observer_log.exists():
             return []
