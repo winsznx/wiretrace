@@ -1,36 +1,36 @@
 # Implementation plan: diagnostic engine
 
-- [ ] 1. Canonical hashing, redaction and contracts
-  - [ ] 1.1 `canonical.py`: canonical JSON, sha256 helpers
-  - [ ] 1.2 `redact.py`: key-pattern, value and URL credential redaction with counts
-  - [ ] 1.3 `contracts.py`: ServerConfig, ProbeSpec, TraceEvent, TrialResult, FailureSignature
-  - [ ] 1.4 Property tests for redaction and hashing stability
-- [ ] 2. stdio observer
-  - [ ] 2.1 byte-transparent relay with frame logging
-  - [ ] 2.2 process group cleanup and exit records
-  - [ ] 2.3 integration test: relay through a fixture server and compare bytes
-- [ ] 3. Reference trial with the official MCP SDK
-  - [ ] 3.1 legacy and auto modes, negotiated version capture
-  - [ ] 3.2 integration test against the official filesystem server
-- [ ] 4. Kiro CLI trial
-  - [ ] 4.1 workspace builder writing `.kiro/settings/mcp.json`
-  - [ ] 4.2 argv builder with scoped `--trust-tools`
-  - [ ] 4.3 stream-json parser and exit-code classification
-  - [ ] 4.4 live integration test gated on an authenticated CLI
-- [ ] 5. Normalization, comparator and oracle
-  - [ ] 5.1 stage mapping from observer frames and stream-json
-  - [ ] 5.2 first divergence
-  - [ ] 5.3 trial classification and failure signature
-  - [ ] 5.4 paired baseline with stability rule
-- [ ] 6. Reducer
-  - [ ] 6.1 atom extraction from a server config
-  - [ ] 6.2 ddmin with cache and budget
-  - [ ] 6.3 single-removal check and minimality label
-  - [ ] 6.4 property tests
-- [ ] 7. Repair verification
-  - [ ] 7.1 structured edits with precondition hash
-  - [ ] 7.2 repeated original and repaired trials
-- [ ] 8. Export and reproduce
-  - [ ] 8.1 bundle builder with manifest and digests
-  - [ ] 8.2 secret canary scan
-  - [ ] 8.3 `wiretrace reproduce` exit codes
+- [x] 1. Canonical hashing, redaction and contracts
+  - [x] 1.1 `canonical.py`: canonical JSON, sha256 helpers
+  - [x] 1.2 `redact.py`: key-pattern, value and URL credential redaction with counts
+  - [x] 1.3 `contracts.py`: ServerConfig, ProbeSpec, TraceEvent, TrialResult, FailureSignature
+  - [x] 1.4 Property tests for redaction and hashing stability
+- [x] 2. stdio observer
+  - [x] 2.1 byte-transparent relay with frame logging
+  - [x] 2.2 process group cleanup and exit records
+  - [x] 2.3 integration test: relay through a fixture server and compare bytes
+- [x] 3. Reference trial with the official MCP SDK
+  - [x] 3.1 legacy and auto modes, negotiated version capture
+  - [x] 3.2 integration test against the status fixture server
+- [x] 4. Kiro CLI trial
+  - [x] 4.1 workspace builder writing the per-trial agent file
+  - [x] 4.2 argv builder with scoped `--trust-tools`
+  - [x] 4.3 stream-json parser and exit-code classification
+  - [x] 4.4 live integration test, opt-in with `WIRETRACE_LIVE_KIRO=1`
+- [x] 5. Normalization, comparator and oracle
+  - [x] 5.1 stage mapping from observer frames and stream-json
+  - [x] 5.2 first divergence
+  - [x] 5.3 trial classification and failure signature
+  - [x] 5.4 paired baseline with stability rule
+- [x] 6. Reducer
+  - [x] 6.1 atom extraction from a server config
+  - [x] 6.2 ddmin with cache and budget
+  - [x] 6.3 single-removal check and minimality label
+  - [x] 6.4 property tests
+- [x] 7. Repair verification
+  - [x] 7.1 structured edits with precondition hash
+  - [x] 7.2 repeated original and repaired trials
+- [x] 8. Export and reproduce
+  - [x] 8.1 bundle builder with manifest and digests
+  - [x] 8.2 secret canary scan
+  - [x] 8.3 `wiretrace reproduce` exit codes

@@ -22,10 +22,10 @@ The diagnostic engine runs one approved, read-only MCP probe through two real cl
 
 ## Requirement 3: Kiro CLI trial
 
-1. THE Kiro trial SHALL run `kiro-cli chat --v3 --no-interactive --output-format stream-json --require-mcp-startup --trust-tools=@<server>/<tool>` in a fresh workspace containing only the approved `.kiro/settings/mcp.json`.
+1. THE Kiro trial SHALL run `kiro-cli chat --v3 --no-interactive --output-format stream-json --require-mcp-startup --trust-tools=@<server>/<tool>` in a fresh workspace, with a per-trial agent file that loads only the approved server (`includeMcpJson: false`).
 2. THE Kiro trial SHALL never pass `--trust-all-tools`.
 3. WHEN Kiro CLI exits with code 3 THE engine SHALL classify the trial as an MCP startup failure observed at the `transport_ready` or `legacy_initialize` stage, using observer frames to decide which.
-4. WHEN Kiro CLI exits with code 4 THE engine SHALL classify the trial as `UNRESOLVED` with reason `agent_unavailable`.
+4. WHEN Kiro CLI exits with code 4 THE engine SHALL classify the trial as `UNRESOLVED` and record that the agent was unavailable.
 5. WHEN no `tools/call` for the approved tool is observed THE engine SHALL classify the trial as `UNRESOLVED` with reason `client_not_invoked`, never as a server failure.
 6. WHEN the observed call arguments differ from the approved arguments THE engine SHALL classify the trial as `UNRESOLVED` with reason `probe_mismatch`.
 

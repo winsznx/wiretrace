@@ -36,7 +36,7 @@ Uses `mcp.Client(StdioServerParameters(command=python, args=[-m, observer, ..., 
 
 ### `kiro` trial
 
-Creates a temporary workspace containing `.kiro/settings/mcp.json` with one server entry whose `command` is the observer and whose args end with the real command. Runs Kiro CLI with argv, a sanitized env (HOME preserved so the stored login works, no target secrets), and parses `--output-format stream-json` lines. Records the CLI version from `kiro-cli --version`.
+Creates a temporary workspace containing `.kiro/agents/wiretrace-probe.json`: one inline server entry whose `command` is the observer and whose args end with the real command, `includeMcpJson: false`, and only that server's tools. Runs Kiro CLI with argv, a sanitized env (HOME preserved so the stored login works, no target secrets), and parses `--output-format stream-json` lines. Records the CLI version from `kiro-cli --version`.
 
 ### Normalization
 
@@ -59,4 +59,4 @@ ddmin over removable atoms with a result cache keyed by `(candidate_hash, probe_
 
 - Unit: canonical hashing, redaction, signature equality, stage alignment, state transitions.
 - Property (Hypothesis): reducer output is a subset of allowed atoms; reducer never accepts non-target results; redaction removes known secrets from arbitrary nested JSON; archive paths stay inside the bundle.
-- Integration: real reference trials against fixture servers and the official filesystem server; real Kiro CLI trials gated on an authenticated CLI.
+- Integration: real reference trials against the fixture servers; a real Kiro CLI trial that runs when `WIRETRACE_LIVE_KIRO=1` is set.
