@@ -20,7 +20,6 @@ class Settings(BaseSettings):
 
     session_secret: str = Field(default="", min_length=0)
     runner_pairing_secret: str = ""
-    artifact_signing_secret: str = ""
     artifact_dir: str = "./data/artifacts"
 
     wiretrace_max_active_jobs: int = Field(default=2, ge=1, le=64)
@@ -36,7 +35,7 @@ class Settings(BaseSettings):
 
     log_level: str = "INFO"
 
-    @field_validator("session_secret", "runner_pairing_secret", "artifact_signing_secret")
+    @field_validator("session_secret", "runner_pairing_secret")
     @classmethod
     def _strong(cls, value: str) -> str:
         if value and len(value) < 32:
