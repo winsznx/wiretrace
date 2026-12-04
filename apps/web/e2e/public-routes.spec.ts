@@ -16,6 +16,14 @@ test("landing page leads to the live examples", async ({ page }) => {
   await expect(page.getByText("Slow startup and a short connection timeout").first()).toBeVisible();
 });
 
+test("the examples page lists the live scenarios", async ({ page }) => {
+  const response = await page.goto("/app/examples");
+  expect(response?.status()).toBe(200);
+  for (const title of ["Healthy stdio server", "Slow startup and a short connection timeout", "Server-side tool failure"]) {
+    await expect(page.getByText(title).first()).toBeVisible();
+  }
+});
+
 test("every documentation page opens", async ({ page }) => {
   for (const slug of ["setup", "architecture", "security", "crew", "verification", "compatibility"]) {
     const response = await page.goto(`/docs/${slug}`);

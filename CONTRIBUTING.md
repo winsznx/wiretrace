@@ -20,6 +20,8 @@ pnpm lint && pnpm typecheck && pnpm test && pnpm build
 
 The API tests create and migrate their own `<database>_test` database; they never touch your workspace.
 
+Browser tests run against any deployment: `E2E_BASE_URL=http://127.0.0.1:3000 pnpm test:e2e`. Set `E2E_SHARED_RUN` to a published run ID to include the shared run page.
+
 ## Ground rules
 
 - Evidence before conclusions. A result counts only when the observer or Kiro's stream-json shows it. Model text is never evidence.
